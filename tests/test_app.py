@@ -21,50 +21,31 @@ def client(tmp_path, monkeypatch):
     return TestClient(main.app)
 
 
-def register(client: TestClient, email: str, name: str = "Researcher"):
-    return client.post("/api/auth/register", json={
-        "email": email, "display_name": name, "password": "research-safe-123"})
+def guest_session(client: TestClient):
+    return client.get("/api/session")
 
 
-def test_auth_registration_hash_login_logout_and_session_persistence(client):
-    assert client.get("/api/auth/me").status_code == 401
-    assert client.get("/api/history").status_code == 401
-
-    response = register(client, "Bio.User@example.org", "Bio User")
+def test_anonymous_sessions_are_persistent_isolated_and_require_no_login(client):
+    response = guest_session(client)
     assert response.status_code == 200
-    assert response.json()["email"] == "bio.user@example.org"
+    assert response.json()["display_name"] == "Guest researcher"
     assert "httponly" in response.headers["set-cookie"].lower()
     assert "samesite=lax" in response.headers["set-cookie"].lower()
-
-    saved = database.get_user_by_email("BIO.USER@example.org")
-    assert saved and saved["password_hash"] != "research-safe-123"
-    assert len(saved["password_salt"]) == 32
-    assert auth._password_hash("wrong-password", bytes.fromhex(saved["password_salt"])) != saved["password_hash"]
-
-    assert client.get("/api/auth/me").json()["display_name"] == "Bio User"
     session_cookies = client.cookies
     restarted_client = TestClient(main.app, cookies=session_cookies)
-    assert restarted_client.get("/api/auth/me").status_code == 200
+    assert restarted_client.get("/api/session").json()["id"] == response.json()["id"]
+    assert client.get("/api/history").status_code == 200
 
-    assert client.post("/api/auth/logout").status_code == 200
-    assert client.get("/api/auth/me").status_code == 401
-
-    login = client.post("/api/auth/login", json={"email": "BIO.USER@example.org", "password": "research-safe-123"})
-    assert login.status_code == 200
-    assert client.get("/api/auth/me").status_code == 200
-    wrong = client.post("/api/auth/login", json={"email": "bio.user@example.org", "password": "bad-password"})
-    assert wrong.status_code == 401
-
-
-def test_auth_validation_and_duplicate_accounts(client):
-    assert client.post("/api/auth/register", json={"email": "bad", "display_name": "User", "password": "research-safe-123"}).status_code == 422
-    assert client.post("/api/auth/register", json={"email": "valid@example.org", "display_name": "User", "password": "short"}).status_code == 422
-    assert register(client, "same@example.org").status_code == 200
-    assert register(client, "SAME@example.org").status_code == 409
+    other = TestClient(main.app)
+    other_session = guest_session(other)
+    assert other_session.json()["id"] != response.json()["id"]
+    assert other.get("/api/history").json() == []
+    assert client.post("/api/auth/login", json={}).status_code == 404
+    assert client.post("/api/auth/register", json={}).status_code == 404
 
 
 def test_analysis_is_user_scoped_and_update_delete_are_owner_only(client, monkeypatch):
-    assert register(client, "alice@example.org", "Alice").status_code == 200
+    assert guest_session(client).status_code == 200
 
     monkeypatch.setattr(main.providers, "map_identifiers", lambda genes, taxon: {"genes": [
         {"query": "TP53", "status": "mapped", "string_id": "9606.mock1", "preferred_name": "TP53",
@@ -82,7 +63,7 @@ def test_analysis_is_user_scoped_and_update_delete_are_owner_only(client, monkey
     assert restarted.get("/api/history").json()[0]["id"] == analysis_id
 
     bob = TestClient(main.app)
-    assert register(bob, "bob@example.org", "Bob").status_code == 200
+    assert guest_session(bob).status_code == 200
     assert bob.get("/api/history").json() == []
     assert bob.get(f"/api/analysis/{analysis_id}").status_code == 404
     assert bob.patch(f"/api/analysis/{analysis_id}", json={"condition": "stolen"}).status_code == 404
@@ -108,25 +89,27 @@ def test_additive_migration_preserves_and_assigns_legacy_analyses(tmp_path, monk
 
     database.init_db()
     client = TestClient(main.app)
-    assert register(client, "first@example.org", "First User").status_code == 200
+    session = guest_session(client)
+    assert session.status_code == 200
     rows = client.get("/api/history").json()
     assert [row["id"] for row in rows] == ["legacy-1"]
-    owner = database.get_user_by_email("first@example.org")
+    owner = database.get_user_by_id(session.json()["id"])
     assert owner and database.get_analysis("legacy-1", owner["id"])["genes"] == ["TP53"]
 
 
-def test_health_metadata_are_public_but_scientific_endpoints_require_auth(client):
+def test_health_metadata_and_scientific_endpoints_are_public(client):
     health = client.get("/api/health")
     assert health.status_code == 200
     assert health.json()["database"] == "connected"
     assert str(database.DB_PATH) not in health.text
     assert len(client.get("/api/meta").json()["species"]) >= 7
-    assert client.post("/api/map", json={"genes": ["TP53"]}).status_code == 401
-    assert client.post("/api/disease/search", json={"condition": "Alzheimer disease"}).status_code == 401
+    assert client.get("/api/history").status_code == 200
+    assert client.post("/api/gene-sets/intersection", json={
+        "left_genes": ["TP53"], "right_genes": ["EGFR"]}).status_code == 200
 
 
 def test_gene_set_intersection_is_case_insensitive_and_reports_correct_denominators(client):
-    assert register(client, "sets@example.org", "Set Researcher").status_code == 200
+    assert guest_session(client).status_code == 200
     response = client.post("/api/gene-sets/intersection", json={
         "left_name": "ALS", "right_name": "Cohort",
         "left_genes": ["AKT1", "TP53", "MAPK1", "tp53", ""],
@@ -185,7 +168,7 @@ def test_research_import_classifies_only_on_fdr_and_fold_change_thresholds():
 
 
 def test_research_data_persists_and_is_scoped_to_analysis_owner(client, monkeypatch):
-    assert register(client, "evidence@example.org", "Evidence Researcher").status_code == 200
+    assert guest_session(client).status_code == 200
     monkeypatch.setattr(main.providers, "map_identifiers", lambda genes, taxon: {"genes": [
         {"query": "TP53", "status": "mapped", "string_id": "9606.mock1", "preferred_name": "TP53",
          "candidates": [{"string_id": "9606.mock1", "preferred_name": "TP53", "annotation": "test fixture"}]}]})
@@ -211,13 +194,13 @@ def test_research_data_persists_and_is_scoped_to_analysis_owner(client, monkeypa
     assert "'=HYPERLINK(1)" in exported.text and "-7.2" in exported.text
 
     other = TestClient(main.app)
-    assert register(other, "other-evidence@example.org", "Other Researcher").status_code == 200
+    assert guest_session(other).status_code == 200
     assert other.get(f"/api/analysis/{analysis['id']}/research-data").status_code == 404
     assert other.get(f"/api/research-data/{dataset['id']}/csv").status_code == 404
 
 
 def test_dgidb_search_uses_saved_analysis_genes_and_stores_provenance(client, monkeypatch):
-    assert register(client, "drug-evidence@example.org", "Drug Evidence").status_code == 200
+    assert guest_session(client).status_code == 200
     monkeypatch.setattr(main.providers, "map_identifiers", lambda genes, taxon: {"genes": [
         {"query": "TP53", "status": "mapped", "string_id": "9606.mock1", "preferred_name": "TP53",
          "candidates": [{"string_id": "9606.mock1", "preferred_name": "TP53", "annotation": "test fixture"}]}]})

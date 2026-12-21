@@ -51,9 +51,9 @@ npm --prefix frontend run build
 - Interactive Cytoscape.js graph with node and edge inspection, protein search, confidence filter, community colors, and seed-versus-partner styling.
 - Gene profile from MyGene.info and STRING annotations; gene comparison; enrichment for the full submitted set and each community through g:Profiler or Enrichr; local analysis history in SQLite.
 - PDF report and CSV, JSON, GraphML, PNG, and ZIP exports.
-- Imported research tables are stored per analysis and account. Differential-expression imports accept gene, log2 fold change, and adjusted p-value columns; thresholds classify imported values for display but do not replace a statistical analysis.
-- Local account registration and login with salted scrypt password hashes, expiring opaque sessions in HttpOnly/SameSite cookies, and per-account analysis ownership. Existing local analyses are preserved and assigned to the first account created after this update.
-- Owner-only analysis updates and deletes, with history, gene details, comparisons, and report downloads protected by the signed-in session.
+- Imported research tables are stored per analysis and anonymous browser session. Differential-expression imports accept gene, log2 fold change, and adjusted p-value columns; thresholds classify imported values for display but do not replace a statistical analysis.
+- No account or login is required. The API creates an anonymous researcher session in an HttpOnly/SameSite cookie and keeps each browser session's analyses separate.
+- Analysis updates, deletes, history, gene details, comparisons, and report downloads are scoped to the anonymous session cookie.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ backend/services/providers.py  STRING, Open Targets, g:Profiler, Enrichr, MyGene
 backend/core/analyzer.py       Network construction, centrality, scoring, and communities
 ```
 
-SQLite users, sessions, and analysis history are stored at `data/ppi_history.sqlite3`. The first account registration claims legacy unowned analyses; later accounts only see their own runs. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
+SQLite guest identities, sessions, and analysis history are stored at `data/ppi_history.sqlite3`. A new browser session receives its own anonymous identity; legacy analyses without an owner are assigned to the first guest session. Clearing or expiring the session cookie makes that session's saved work inaccessible. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
 
 ## Tests
 

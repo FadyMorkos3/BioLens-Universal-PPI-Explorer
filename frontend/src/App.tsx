@@ -1,14 +1,14 @@
 import { Structures } from './Structures'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, LockKeyhole, LogOut, Mail, Menu, Network, Settings2, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
+import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, LockKeyhole, Mail, Menu, Network, Settings2, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
 import { api } from './api'
 import type { Analysis } from './types'
 import { Dashboard, NewAnalysis, Overview, NetworkPage, GeneExplorer, Ranking, Communities, Enrichment, DiseaseEvidence, Compare, GeneSetIntersection, ResearchDataPage, HistoryPage, Reports, SettingsPage } from './pages'
 
-type User = { id: string; email: string; display_name: string }
-type AppContextValue = { activeId: string | null; setActiveId: (id: string | null) => void; user: User; logout: () => void }
-const AppContext = createContext<AppContextValue>({ activeId: null, setActiveId: () => {}, user: {id:'',email:'',display_name:''}, logout: () => {} })
+type User = { id: string; display_name: string }
+type AppContextValue = { activeId: string | null; setActiveId: (id: string | null) => void; user: User }
+const AppContext = createContext<AppContextValue>({ activeId: null, setActiveId: () => {}, user: {id:'',display_name:'Guest researcher'} })
 export const useApp = () => useContext(AppContext)
 
 const appPages = [
@@ -24,7 +24,7 @@ const appPages = [
 ]
 
 function Shell() {
-  const { activeId, user, logout } = useApp()
+  const { activeId, user } = useApp()
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const close = () => setOpen(false)
@@ -44,7 +44,7 @@ function Shell() {
       </nav>
       <div className="nav-label">LIBRARY</div>
       <nav className="main-nav"><NavLink to="/gene-sets" onClick={close}><GitCompareArrows size={17}/> Gene intersection</NavLink><NavLink to="/history" onClick={close}><History size={17}/> Analysis history</NavLink><NavLink to="/reports" onClick={close}><FileDown size={17}/> Reports & exports</NavLink><NavLink to="/settings" onClick={close}><Settings2 size={17}/> Settings</NavLink></nav>
-      <div className="sidebar-bottom"><div className="api-status"><span className="status-dot"/><div><b>Data services</b><small>STRING · Open Targets · g:Profiler</small></div></div><div className="profile"><div className="avatar">{user.display_name.slice(0,1).toUpperCase()}</div><div className="profile-user"><b>{user.display_name}</b><small>{user.email}</small></div><button className="icon-btn logout-button" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={15}/></button></div></div>
+      <div className="sidebar-bottom"><div className="api-status"><span className="status-dot"/><div><b>Data services</b><small>STRING · Open Targets · g:Profiler</small></div></div><div className="profile"><div className="avatar">{user.display_name.slice(0,1).toUpperCase()}</div><div className="profile-user"><b>{user.display_name}</b><small>Anonymous session</small></div></div></div>
     </aside>
     {open && <button className="scrim" onClick={close} aria-label="Close navigation"/>}
     <div className="main-column">
@@ -105,16 +105,16 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const [user,setUser]=useState<User|null>(null)
-  const [authChecked,setAuthChecked]=useState(false)
-  useEffect(()=>{api<User>('/api/auth/me').then(setUser).catch(()=>setUser(null)).finally(()=>setAuthChecked(true))},[])
+  const [sessionReady,setSessionReady]=useState(false)
+  const [sessionError,setSessionError]=useState('')
+  useEffect(()=>{api<User>('/api/session').then(setUser).catch(e=>setSessionError(e.message)).finally(()=>setSessionReady(true))},[])
   const [activeId, setActiveIdState] = useState<string | null>(() => localStorage.getItem('ppi-active-analysis'))
   const setActiveId = useCallback((id: string | null) => { setActiveIdState(id); id ? localStorage.setItem('ppi-active-analysis',id) : localStorage.removeItem('ppi-active-analysis') },[])
-  const logout = useCallback(async()=>{try{await api('/api/auth/logout',{method:'POST'})}finally{setUser(null);setActiveId(null)}},[setActiveId])
-  const context = useMemo(() => ({activeId,setActiveId,user:user!,logout}),[activeId,setActiveId,user,logout])
-  if (!authChecked) return <div className="auth-loading"><span className="spinner"/> Checking your secure workspace…</div>
+  const context = useMemo(() => ({activeId,setActiveId,user:user!}),[activeId,setActiveId,user])
+  if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your anonymous workspace…</div>
+  if (sessionError) return <div className="auth-loading"><div className="alert alert-error">Could not start an anonymous workspace: {sessionError}</div></div>
   if (location.pathname==='/structures') return <main className="standalone"><Link to="/">← Back to home</Link><Structures/></main>
-  if (user && location.pathname==='/' && ['#als','#domains','#pipeline','#security'].includes(location.hash)) return <PublicHome onLaunch={()=>navigate('/')}/>
-  if (!user) return location.pathname === '/login' ? <AuthPage onAuthenticated={setUser}/> : <PublicHome onLaunch={() => navigate('/login')}/>
+  if (user && location.pathname==='/' && ['#als','#domains','#pipeline','#security'].includes(location.hash)) return <PublicHome onLaunch={()=>navigate('/analysis/new')}/>
   return <AppContext.Provider value={context}><Routes><Route element={<Shell/>}>
     <Route path="/" element={<Dashboard/>}/><Route path="/analysis/new" element={<NewAnalysis/>}/>
     <Route path="/analysis/:id/overview" element={<Overview/>}/><Route path="/analysis/:id/network" element={<NetworkPage/>}/><Route path="/analysis/:id/genes" element={<GeneExplorer/>}/><Route path="/analysis/:id/scoring" element={<Ranking/>}/><Route path="/analysis/:id/communities" element={<Communities/>}/><Route path="/analysis/:id/enrichment" element={<Enrichment/>}/><Route path="/analysis/:id/disease" element={<DiseaseEvidence/>}/><Route path="/analysis/:id/compare" element={<Compare/>}/><Route path="/analysis/:id/research-data" element={<ResearchDataPage/>}/>
@@ -161,7 +161,7 @@ function PublicHome({onLaunch}:{onLaunch:()=>void}) {
   </main>
 }
 
-function AuthPage({onAuthenticated}:{onAuthenticated:(user:User)=>void}) {
+export function AuthPage({onAuthenticated}:{onAuthenticated:(user:User)=>void}) {
   const [registering,setRegistering]=useState(false)
   const [name,setName]=useState('')
   const [email,setEmail]=useState('')

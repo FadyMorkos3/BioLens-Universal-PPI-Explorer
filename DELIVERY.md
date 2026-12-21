@@ -10,7 +10,7 @@ Open http://127.0.0.1:5173/ or /structures or /#als. The local setup uses the ex
 
 ## Architecture and data
 
-React + TypeScript via Vite, FastAPI/Python, SQLite. Existing tables remain unchanged. users stores account identity and salted password hashes. sessions links expiring token hashes to users. analyses stores owner, gene input, configuration and results JSON. research_datasets links a user and analysis to source, type, timestamp, metadata and data rows. JSON and ZIP now include the saved research tables and PDF includes their provenance and summaries. Treat exports as potentially sensitive. Local molecular viewer inputs are transient. Command-line results stay in the selected folder until imported.
+React + TypeScript via Vite, FastAPI/Python, SQLite. Existing tables remain unchanged. The app requires no account: the API creates an anonymous researcher identity and an expiring HttpOnly session cookie, with analyses and research datasets scoped to that browser session. Clearing or expiring the cookie makes saved session data inaccessible. JSON and ZIP include saved research tables and PDF includes their provenance and summaries. Treat exports as potentially sensitive. Local molecular viewer inputs are transient. Command-line results stay in the selected folder until imported.
 
 ## Methods and files
 
@@ -18,7 +18,7 @@ React + TypeScript via Vite, FastAPI/Python, SQLite. Existing tables remain unch
 - frontend/src/pages.tsx and Structures.tsx — imported expression preview, BBB probability filter, pose viewer, local command configuration, compound ranking, threshold counts, heatmap, job list and MD series separated by metric and unit. Expression preview uses adjusted p ≤ cutoff and absolute log2 fold change ≥ cutoff with directional sign. It does not refit expression models. BBB filtering uses imported unitless probabilities only. Ranking retains the minimum completed kcal/mol score per pair. Compare only like protocols. No missing value is a zero. Matrix preview limited to 30 by 30, ranking to 50. Display bonds are inferred.
 - frontend/public/mol — 3Dmol 3.0.0 library and license, locally generated 1IEP tutorial poses. WebGL required.
 - run_vina.py — local Windows CLI, one prepared receptor and one or more prepared ligands per run. Vina 1.2.7 from https://github.com/forlilab/AutoDock-Vina/releases/tag/v1.2.7 installed under .runtime/vina.exe, local SHA256 E0C4B2715E0C1A74F6E92D0F3BE0328AC97542EAFBC111E6B1EFAD897A73CCE5. The binary and tutorial inputs are local runtime dependencies. Files are not embedded in a distributable installer.
-- backend/main.py, backend/core/reports.py, tests/test_app.py — owner-scoped evidence exports, PDF summary and export assertions.
+- backend/main.py, backend/core/reports.py, tests/test_app.py — session-scoped evidence exports, PDF summary and export assertions.
 
 ## Reproduce the software check
 

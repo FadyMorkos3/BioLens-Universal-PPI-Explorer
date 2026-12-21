@@ -81,16 +81,5 @@ class DrugInteractionRequest(BaseModel):
         return list(dict.fromkeys(value.strip() for value in values if value.strip()))
 
 
-class RegisterRequest(BaseModel):
-    email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=8, max_length=256)
-    display_name: str = Field(min_length=2, max_length=80)
-
-
-class LoginRequest(BaseModel):
-    email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=1, max_length=256)
-
-
 class UpdateAnalysisRequest(BaseModel):
     condition: str = Field(default="", max_length=200)

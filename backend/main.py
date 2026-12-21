@@ -20,7 +20,7 @@ from backend.core import auth, database, reports
 from backend.core.gene_sets import compare_gene_sets
 from backend.core.research_data import validate_dataset
 from backend.schemas import (AnalysisRequest, CompareRequest, DiseaseSearchRequest,
-    DrugInteractionRequest, GeneSetIntersectionRequest, LoginRequest, MapRequest, RegisterRequest,
+    DrugInteractionRequest, GeneSetIntersectionRequest, MapRequest,
     ResearchDataImportRequest, UpdateAnalysisRequest)
 from backend.services import providers
 
@@ -98,25 +98,9 @@ def metadata() -> dict[str, Any]:
         "scoring": {"weights": {"Degree Centrality": 1/3, "Betweenness": 1/3, "PageRank": 1/3}}}
 
 
-@app.post("/api/auth/register")
-def register_account(request: RegisterRequest, response: Response) -> dict[str, str]:
-    return auth.register(request.email, request.password, request.display_name, response)
-
-
-@app.post("/api/auth/login")
-def login_account(request: LoginRequest, response: Response) -> dict[str, str]:
-    return auth.login(request.email, request.password, response)
-
-
-@app.post("/api/auth/logout")
-def logout_account(request: Request, response: Response) -> dict[str, str]:
-    auth.logout(request, response)
-    return {"status": "ok"}
-
-
-@app.get("/api/auth/me")
-def current_account(user: dict[str, str] = Depends(auth.current_user)) -> dict[str, str]:
-    return user
+@app.get("/api/session")
+def current_session(user: dict[str, str] = Depends(auth.current_user)) -> dict[str, str]:
+    return {"id": user["id"], "display_name": user["display_name"]}
 
 
 @app.post("/api/map")
