@@ -1,0 +1,89 @@
+# BioLens — Universal PPI Explorer
+
+Research-oriented web application for evidence-aware protein interaction network analysis. The former Streamlit interface remains available as `app.py`; the primary platform is a React + TypeScript frontend backed by FastAPI and a reusable Python analysis engine. The notebook referenced in earlier project notes is not present in this workspace, so notebook preservation or visualization parity cannot be verified here.
+
+## Quick start (Windows PowerShell)
+
+For a fresh clone, install Python 3.11+ and Node.js 22 with npm. From the project root, run the following once.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm.cmd ci --prefix frontend
+```
+
+For optional local docking, place the [Vina 1.2.7 Windows executable](https://github.com/forlilab/AutoDock-Vina/releases/tag/v1.2.7) at `.runtime/vina.exe`. The [delivery notes](DELIVERY.md) describe the CLI, test inputs and limitations. The 3D viewer works without the executable.
+
+Start the website with the following command.
+
+```powershell
+.\start.ps1
+```
+
+Run `start.ps1` from this directory. It starts the API at `http://127.0.0.1:8000` and the web app at `http://127.0.0.1:5173` in background processes. Logs are written to `.runtime/`. To run the servers in visible terminals instead:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal:
+
+```powershell
+node .\frontend\node_modules\vite\bin\vite.js --config .\frontend\vite.config.ts --host 127.0.0.1
+```
+
+To rebuild the TypeScript frontend, use npm with Node.js:
+
+```powershell
+npm --prefix frontend run build
+```
+
+## Features
+
+- Any free-text condition and gene list; manual entry, paste, TXT/CSV upload, and optional Open Targets target suggestions with source-linked evidence and user selection.
+- STRING identifier preview, explicit per-input mapping statuses, alternative candidate selection, invalid input reporting, duplicate reporting, and seed retention for mapped proteins without edges.
+- Organism selection and custom NCBI taxon ID; functional or physical STRING network; configurable confidence threshold and optional interaction partner expansion.
+- Two-list gene comparison with case-insensitive de-duplication, shared and unique sets, per-list overlap percentages, Jaccard similarity, a Venn-style view, CSV export, and a one-click handoff of shared genes to STRING.
+- Owner-scoped import and display of differential expression tables, drug–target evidence, ADMET/BBB results, docking matrices, and molecular-dynamics metrics. Inputs are validated and retained with source metadata; the app labels imported results and does not claim to have computed them.
+- Degree, degree centrality, betweenness, confidence-weighted PageRank, average-rank consensus, greedy modularity communities, density, average degree, and connected components.
+- Closeness centrality and exact maximal-clique centrality (MCC) as separate hub measures. MCC enumeration is bounded to 120 nodes, 10,000 cliques, and 0.5 seconds; when it crosses a limit the score is marked unavailable and partial values are discarded.
+- Transparent Network Importance Score (0–100): min-max normalized degree centrality, betweenness, and PageRank at equal one-third weights. Disease association score remains a separate Open Targets evidence score and is never combined with network importance.
+- Interactive Cytoscape.js graph with node and edge inspection, protein search, confidence filter, community colors, and seed-versus-partner styling.
+- Gene profile from MyGene.info and STRING annotations; gene comparison; enrichment for the full submitted set and each community through g:Profiler or Enrichr; local analysis history in SQLite.
+- PDF report and CSV, JSON, GraphML, PNG, and ZIP exports.
+- Imported research tables are stored per analysis and account. Differential-expression imports accept gene, log2 fold change, and adjusted p-value columns; thresholds classify imported values for display but do not replace a statistical analysis.
+- Local account registration and login with salted scrypt password hashes, expiring opaque sessions in HttpOnly/SameSite cookies, and per-account analysis ownership. Existing local analyses are preserved and assigned to the first account created after this update.
+- Owner-only analysis updates and deletes, with history, gene details, comparisons, and report downloads protected by the signed-in session.
+
+## Architecture
+
+```text
+frontend/  React, TypeScript, Vite, Cytoscape.js
+backend/   FastAPI routes, SQLite history, report/export service
+backend/services/providers.py  STRING, Open Targets, g:Profiler, Enrichr, MyGene.info clients
+backend/core/analyzer.py       Network construction, centrality, scoring, and communities
+```
+
+SQLite users, sessions, and analysis history are stored at `data/ppi_history.sqlite3`. The first account registration claims legacy unowned analyses; later accounts only see their own runs. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
+
+## Tests
+
+The backend test suite uses a temporary SQLite database and does not modify the saved workspace history:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Build the frontend with:
+
+```powershell
+npm --prefix frontend run build
+```
+
+## Scientific interpretation
+
+STRING's functional network contains functional associations and can include indirect support such as text mining or coexpression. Its physical option asks for physical protein interactions. Component evidence scores are shown separately where returned. Open Targets scores summarize target–disease association evidence; they are not probabilities or proof of causation. g:Profiler and Enrichr use different libraries and correction procedures, so provider, sources, run time, and available data version are stored with each analysis. The application is for research and education, not clinical decisions.
+
+## Design reference
+
+The supplied master prompt contains a placeholder instead of a Figma design URL, and Figma is not connected in this workspace. The platform UI is implemented with responsive design tokens, but it cannot be verified pixel-for-pixel against a missing Figma file. The user previously shared a Figma URL for a rotating business card; that design is unrelated to this bioinformatics platform, so it was not treated as the reference.
