@@ -75,6 +75,9 @@ html[data-theme="dark"] .app-shell textarea:hover,html[data-theme="dark"] .app-s
 html[data-theme="dark"] .app-shell textarea:focus,html[data-theme="dark"] .app-shell textarea:focus-visible,html[data-theme="dark"] .app-shell .upload-zone:focus-within{border-color:#60c0ab;box-shadow:0 0 0 4px rgba(80,196,173,.14);outline:none}
 html[data-theme="dark"] .textarea-count{background:#1b2f36;border-color:#38515a;color:#9dc2b8}
 html[data-theme="dark"] .upload-zone{background:#132126;border-color:#46605b}
+html[data-theme="dark"] .upload-zone b{color:#d5e3e4}
+html[data-theme="dark"] .upload-zone small{color:#9fb1b3}
+html[data-theme="dark"] .upload-icon{background:#1d3b3d;color:#67d2bb}
 html[data-theme="dark"] .app-shell input::placeholder,html[data-theme="dark"] .app-shell textarea::placeholder{color:#83979e}
 html[data-theme="dark"] .app-shell table th{background:#20313a;color:#dbe6e9}
 html[data-theme="dark"] .app-shell table td{background:#18272f;color:#d1dfe2;border-color:#30414a}
