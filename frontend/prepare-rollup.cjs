@@ -1,11 +1,13 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
+if (process.platform !== 'win32') process.exit(0)
+
 try {
   require('@rollup/rollup-win32-x64-msvc')
   process.exit(0)
 } catch (error) {
-  if (process.platform !== 'win32' || error.code !== 'ERR_DLOPEN_FAILED') throw error
+  if (error.code !== 'ERR_DLOPEN_FAILED') throw error
 }
 
 const viteEntry = require.resolve('vite')
