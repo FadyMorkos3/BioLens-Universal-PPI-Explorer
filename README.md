@@ -1,5 +1,7 @@
 # BioLens — Universal PPI Explorer
 
+**Live app:** https://biolens-nu.vercel.app
+
 Research-oriented web application for evidence-aware protein interaction network analysis. The former Streamlit interface remains available as `app.py`; the primary platform is a React + TypeScript frontend backed by FastAPI and a reusable Python analysis engine. The notebook referenced in earlier project notes is not present in this workspace, so notebook preservation or visualization parity cannot be verified here.
 
 ## Quick start (Windows PowerShell)
