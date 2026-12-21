@@ -151,6 +151,14 @@ html[data-theme="dark"] .disease-list button:hover,html[data-theme="dark"] .dise
 html[data-theme="dark"] .gene-set-card-heading input,html[data-theme="dark"] .gene-set-textarea{background:#111c23;border-color:#40525b;color:var(--text);box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
 html[data-theme="dark"] .gene-set-card-heading input:hover,html[data-theme="dark"] .gene-set-textarea:hover{border-color:#5ea596;background:#132126}
 html[data-theme="dark"] .gene-set-card-heading input:focus,html[data-theme="dark"] .gene-set-card-heading input:focus-visible,html[data-theme="dark"] .gene-set-textarea:focus,html[data-theme="dark"] .gene-set-textarea:focus-visible{border-color:#60c0ab;box-shadow:0 0 0 4px rgba(80,196,173,.14);outline:none;background:#132126}
+html[data-theme="dark"] .gene-set-card-heading input::selection,html[data-theme="dark"] .gene-set-textarea::selection{background:#315e55;color:#effbf8}
+html[data-theme="dark"] .gene-set-input-card{border-color:#34474f}
+html[data-theme="dark"] .gene-set-upload{background:#15272d;border-color:#46605b}
+html[data-theme="dark"] .gene-set-upload:hover{background:#1a3036;border-color:#5ea596}
+html[data-theme="dark"] .gene-set-upload b{color:#d5e3e4}
+html[data-theme="dark"] .gene-set-upload small{color:#91a8aa}
+html[data-theme="dark"] .gene-set-upload input{border:0;outline:0;box-shadow:none}
+html[data-theme="dark"] .venn-display{background:#111c23;border-color:#34474f}
 html[data-theme="dark"] .gene-set-a{background:#163a34;color:#8ee7d2}
 html[data-theme="dark"] .gene-set-b{background:#2a2540;color:#d2c6ff}
 html[data-theme="dark"] .gene-set-actions{color:var(--text-muted)}
