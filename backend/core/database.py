@@ -3,11 +3,33 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
 
-DB_PATH = Path(os.getenv("PPI_DB_PATH", Path(__file__).resolve().parents[2] / "data" / "ppi_history.sqlite3"))
+
+def _default_db_path() -> Path:
+    configured = os.getenv("PPI_DB_PATH")
+    if configured:
+        return Path(configured)
+    default = Path(__file__).resolve().parents[2] / "data" / "ppi_history.sqlite3"
+    if os.getenv("DATABASE_URL"):
+        return default
+    try:
+        default.parent.mkdir(parents=True, exist_ok=True)
+        probe = default.parent / ".write-test"
+        probe.touch()
+        probe.unlink()
+        return default
+    except OSError:
+        # Serverless filesystems (e.g. Vercel) are read-only outside /tmp.
+        fallback = Path(tempfile.gettempdir()) / "biolens" / "ppi_history.sqlite3"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        return fallback
+
+
+DB_PATH = _default_db_path()
 
 
 def _database_url() -> str | None:

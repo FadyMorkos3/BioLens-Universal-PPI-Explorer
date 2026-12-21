@@ -68,6 +68,22 @@ When `DATABASE_URL` is set, the API uses PostgreSQL through psycopg; otherwise i
 
 Each browser receives its own anonymous identity and session. Analyses are scoped to that session, not shared across all visitors. Clearing or expiring the session cookie makes that session's saved work inaccessible. Existing SQLite data is not automatically copied to Supabase. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
 
+## Deploy on Vercel
+
+The repository deploys as a single Vercel project: the build compiles the Vite frontend, and FastAPI serves both the API and the built frontend from the same origin.
+
+1. In the Vercel dashboard choose **Add New → Project** and import `FadyMorkos3/BioLens-Universal-PPI-Explorer`.
+2. Keep **Root Directory** at the repository root (`./`). Do not set it to `frontend/`; that directory is only the frontend source and has no API. No Framework Preset or Build Command override is needed — Vercel reads the FastAPI entrypoint and build script from `pyproject.toml`.
+3. Add the server-side environment variable `DATABASE_URL` (Production and Preview) with the Supabase PostgreSQL pooler connection string, for example `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require`. Run `supabase/migrations/20261221000000_init_biolens_schema.sql` in the Supabase SQL editor first, or let the API create tables on startup.
+4. Deploy, then verify `https://<your-domain>/api/health` returns `{"status":"ok",...}` and open the root URL.
+
+Notes:
+
+- `PPI_COOKIE_SECURE` is enabled automatically when `VERCEL` is set; keep it `1` on any HTTPS host.
+- Without `DATABASE_URL`, the API falls back to SQLite in the OS temp directory (`/tmp` on Vercel) so the app still boots, but analyses, sessions, and imported tables will not persist reliably across cold starts or function instances.
+- Vercel Functions have a read-only filesystem outside `/tmp`; the matplotlib cache and SQLite fallback automatically use the OS temp directory there.
+- Pushing to `main` redeploys production automatically once the GitHub repository is connected.
+
 ## Tests
 
 The backend test suite uses a temporary SQLite database and does not modify the saved workspace history:

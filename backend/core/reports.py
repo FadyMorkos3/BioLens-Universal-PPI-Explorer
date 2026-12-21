@@ -5,11 +5,30 @@ import io
 import json
 import os
 from pathlib import Path
+import tempfile
 import zipfile
 from typing import Any
 
-matplotlib_cache = Path(__file__).resolve().parents[2] / "data" / "matplotlib"
-matplotlib_cache.mkdir(parents=True, exist_ok=True)
+
+def _matplotlib_cache_dir() -> Path:
+    configured = os.getenv("MPLCONFIGDIR")
+    if configured:
+        return Path(configured)
+    default = Path(__file__).resolve().parents[2] / "data" / "matplotlib"
+    try:
+        default.mkdir(parents=True, exist_ok=True)
+        probe = default / ".write-test"
+        probe.touch()
+        probe.unlink()
+        return default
+    except OSError:
+        # Serverless filesystems (e.g. Vercel) are read-only outside /tmp.
+        fallback = Path(tempfile.gettempdir()) / "biolens-matplotlib"
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback
+
+
+matplotlib_cache = _matplotlib_cache_dir()
 os.environ.setdefault("MPLCONFIGDIR", str(matplotlib_cache))
 import matplotlib
 matplotlib.use("Agg")

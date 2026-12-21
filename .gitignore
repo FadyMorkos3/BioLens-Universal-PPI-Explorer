@@ -21,3 +21,4 @@ data/
 vina-results*/
 *.pdbqt
 !frontend/public/mol/1iep-poses.pdbqt
+.vercel
