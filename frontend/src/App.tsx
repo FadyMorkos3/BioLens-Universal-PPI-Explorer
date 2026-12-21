@@ -1,14 +1,15 @@
 import { Structures } from './Structures'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, LockKeyhole, Mail, Menu, Network, Settings2, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
+import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, LockKeyhole, Mail, Menu, Moon, Network, Settings2, ShieldCheck, Sparkles, Sun, UserRound, X } from 'lucide-react'
 import { api } from './api'
 import type { Analysis } from './types'
 import { Dashboard, NewAnalysis, Overview, NetworkPage, GeneExplorer, Ranking, Communities, Enrichment, DiseaseEvidence, Compare, GeneSetIntersection, ResearchDataPage, HistoryPage, Reports, SettingsPage } from './pages'
 
-type User = { id: string; display_name: string }
-type AppContextValue = { activeId: string | null; setActiveId: (id: string | null) => void; user: User }
-const AppContext = createContext<AppContextValue>({ activeId: null, setActiveId: () => {}, user: {id:'',display_name:'Guest researcher'} })
+type User = { id: string; email: string; display_name: string }
+type Theme = 'light' | 'dark'
+type AppContextValue = { activeId: string | null; setActiveId: (id: string | null) => void; theme: Theme; toggleTheme: () => void }
+const AppContext = createContext<AppContextValue>({ activeId: null, setActiveId: () => {}, theme: 'light', toggleTheme: () => {} })
 export const useApp = () => useContext(AppContext)
 
 const appPages = [
@@ -23,8 +24,15 @@ const appPages = [
   { label: 'Research data', slug: 'research-data', icon: FileDown },
 ]
 
+function ThemeToggle({theme,onToggle}:{theme:Theme;onToggle:()=>void}) {
+  const Icon=theme==='dark'?Sun:Moon
+  const nextTheme=theme==='dark'?'light':'dark'
+  const label=nextTheme==='light'?'Light Mode':'Dark Mode'
+  return <button className="theme-toggle" onClick={onToggle} aria-label={`Switch to ${label}`} title={`Switch to ${label}`}><Icon size={16}/><span>{label}</span></button>
+}
+
 function Shell() {
-  const { activeId, user } = useApp()
+  const { activeId, theme, toggleTheme } = useApp()
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const close = () => setOpen(false)
@@ -44,13 +52,13 @@ function Shell() {
       </nav>
       <div className="nav-label">LIBRARY</div>
       <nav className="main-nav"><NavLink to="/gene-sets" onClick={close}><GitCompareArrows size={17}/> Gene intersection</NavLink><NavLink to="/history" onClick={close}><History size={17}/> Analysis history</NavLink><NavLink to="/reports" onClick={close}><FileDown size={17}/> Reports & exports</NavLink><NavLink to="/settings" onClick={close}><Settings2 size={17}/> Settings</NavLink></nav>
-      <div className="sidebar-bottom"><div className="api-status"><span className="status-dot"/><div><b>Data services</b><small>STRING · Open Targets · g:Profiler</small></div></div><div className="profile"><div className="avatar">{user.display_name.slice(0,1).toUpperCase()}</div><div className="profile-user"><b>{user.display_name}</b><small>Anonymous session</small></div></div></div>
+      <div className="sidebar-bottom"><div className="api-status"><span className="status-dot"/><div><b>Data services</b><small>STRING · Open Targets · g:Profiler</small></div></div></div>
     </aside>
     {open && <button className="scrim" onClick={close} aria-label="Close navigation"/>}
     <div className="main-column">
-      <header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div className="breadcrumbs"><span>Workspace</span><ChevronLeft size={13} className="crumb-arrow"/><b>{titleFor(location.pathname)}</b></div><div className="topbar-right"><span className="live-indicator"><i/> Live databases</span><button className="help-button"><CircleHelp size={16}/><span>Help</span></button><div className="avatar avatar-small">{user.display_name.slice(0,1).toUpperCase()}</div></div></header>
+      <header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div className="breadcrumbs"><span>Workspace</span><ChevronLeft size={13} className="crumb-arrow"/><b>{titleFor(location.pathname)}</b></div><div className="topbar-right"><span className="live-indicator"><i/> Live databases</span><button className="help-button"><CircleHelp size={16}/><span>Help</span></button><ThemeToggle theme={theme} onToggle={toggleTheme}/></div></header>
       <main className="page-content"><Outlet/></main>
-      <footer className="app-footer"><span>HelixAtlas <b>·</b> Research & education use only</span><span>STRING data may include functional associations; scores do not establish causation.</span></footer>
+      <footer className="app-footer"><span>BioLens <b>·</b> Research & education use only</span><span>STRING data may include functional associations; scores do not establish causation.</span></footer>
     </div>
   </div>
 }
@@ -104,17 +112,19 @@ export function DownloadLink({analysisId, kind, children, className=''}:{analysi
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [user,setUser]=useState<User|null>(null)
+  const [theme,setTheme]=useState<Theme>(()=>localStorage.getItem('ppi-theme')==='dark'?'dark':'light')
   const [sessionReady,setSessionReady]=useState(false)
   const [sessionError,setSessionError]=useState('')
-  useEffect(()=>{api<User>('/api/session').then(setUser).catch(e=>setSessionError(e.message)).finally(()=>setSessionReady(true))},[])
+  useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('ppi-theme',theme)},[theme])
+  useEffect(()=>{api('/api/session').catch(e=>setSessionError(e.message)).finally(()=>setSessionReady(true))},[])
   const [activeId, setActiveIdState] = useState<string | null>(() => localStorage.getItem('ppi-active-analysis'))
   const setActiveId = useCallback((id: string | null) => { setActiveIdState(id); id ? localStorage.setItem('ppi-active-analysis',id) : localStorage.removeItem('ppi-active-analysis') },[])
-  const context = useMemo(() => ({activeId,setActiveId,user:user!}),[activeId,setActiveId,user])
+  const toggleTheme = useCallback(()=>setTheme(current=>current==='dark'?'light':'dark'),[])
+  const context = useMemo(() => ({activeId,setActiveId,theme,toggleTheme}),[activeId,setActiveId,theme,toggleTheme])
   if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your anonymous workspace…</div>
   if (sessionError) return <div className="auth-loading"><div className="alert alert-error">Could not start an anonymous workspace: {sessionError}</div></div>
   if (location.pathname==='/structures') return <main className="standalone"><Link to="/">← Back to home</Link><Structures/></main>
-  if (location.pathname==='/') return <PublicHome onLaunch={()=>navigate('/workspace')}/>
+  if (location.pathname==='/') return <PublicHome onLaunch={()=>navigate('/workspace')} theme={theme} onToggleTheme={toggleTheme}/>
   return <AppContext.Provider value={context}><Routes><Route element={<Shell/>}>
     <Route path="/workspace" element={<Dashboard/>}/><Route path="/analysis/new" element={<NewAnalysis/>}/>
     <Route path="/analysis/:id/overview" element={<Overview/>}/><Route path="/analysis/:id/network" element={<NetworkPage/>}/><Route path="/analysis/:id/genes" element={<GeneExplorer/>}/><Route path="/analysis/:id/scoring" element={<Ranking/>}/><Route path="/analysis/:id/communities" element={<Communities/>}/><Route path="/analysis/:id/enrichment" element={<Enrichment/>}/><Route path="/analysis/:id/disease" element={<DiseaseEvidence/>}/><Route path="/analysis/:id/compare" element={<Compare/>}/><Route path="/analysis/:id/research-data" element={<ResearchDataPage/>}/>
@@ -135,7 +145,7 @@ function StudyDemo(){
   </section>
 }
 
-function PublicHome({onLaunch}:{onLaunch:()=>void}) {
+function PublicHome({onLaunch,theme,onToggleTheme}:{onLaunch:()=>void;theme:Theme;onToggleTheme:()=>void}) {
   const stages = [
     ['01','Dual-list gene intersection','Intersect two condition gene lists and inspect shared candidates and enrichment.'],
     ['02','PPI network & MCC hubs','Build a STRING interactome and rank hubs with MCC, degree, and betweenness.'],
@@ -147,7 +157,7 @@ function PublicHome({onLaunch}:{onLaunch:()=>void}) {
   const section=useLocation().hash
   useEffect(()=>{if(section) document.getElementById(section.slice(1))?.scrollIntoView()},[section])
   return <main className="biolens-landing">
-    <header className="landing-nav"><a className="landing-brand" href="/"><span className="landing-mark"><Dna size={21}/></span>BioLens</a><nav><a href="#pipeline">Pipeline</a><a href="#domains">Therapeutic domains</a><a href="#security">Security</a><Link to="/structures">3D viewer</Link></nav><button className="landing-cta" onClick={onLaunch}>Launch workbench <ArrowRight size={15}/></button></header>
+    <header className="landing-nav"><a className="landing-brand" href="/"><span className="landing-mark"><Dna size={21}/></span>BioLens</a><nav><a href="#pipeline">Pipeline</a><a href="#domains">Therapeutic domains</a><a href="#security">Security</a><Link to="/structures">3D viewer</Link></nav><div className="landing-nav-actions"><ThemeToggle theme={theme} onToggle={onToggleTheme}/><button className="landing-cta" onClick={onLaunch}>Launch workbench <ArrowRight size={15}/></button></div></header>
     <section className="landing-hero"><div className="landing-orbit landing-orbit-one"/><div className="landing-orbit landing-orbit-two"/><div className="landing-eyebrow"><span/> BioLens Studio <i>·</i> Research workbench <i>·</i> Evidence-aware</div><h1>Map protein networks.<br/><em>Explore drug candidates.</em></h1><p>Compare gene lists, rank hubs in STRING networks and review drug evidence alongside your expression and docking results.</p><div className="landing-actions"><button className="landing-cta landing-cta-large" onClick={onLaunch}>Launch research workbench <ArrowRight size={17}/></button><a className="landing-secondary" href="#als">Try interactive ALS demo <ArrowRight size={15}/></a></div><svg className="helix" viewBox="0 0 400 400" aria-hidden="true">
     {[110,154,188].map(r=><circle key={r} cx="200" cy="200" r={r} fill="none" stroke="#75dae340" strokeDasharray={r===154?'2 7':'none'}/>)}
     <g transform="rotate(32 200 200)">{Array.from({length:49},(_,i)=>{
