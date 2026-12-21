@@ -10,7 +10,7 @@ Open http://127.0.0.1:5173/ or /structures or /#als. The local setup uses the ex
 
 ## Architecture and data
 
-React + TypeScript via Vite, FastAPI/Python, SQLite. Existing tables remain unchanged. The app requires no account: the API creates an anonymous researcher identity and an expiring HttpOnly session cookie, with analyses and research datasets scoped to that browser session. Clearing or expiring the cookie makes saved session data inaccessible. JSON and ZIP include saved research tables and PDF includes their provenance and summaries. Treat exports as potentially sensitive. Local molecular viewer inputs are transient. Command-line results stay in the selected folder until imported.
+React + TypeScript via Vite, FastAPI/Python, SQLite for local development or PostgreSQL through psycopg when `DATABASE_URL` is configured. Existing table structure is retained. The app requires no account: the API creates an anonymous researcher identity and an expiring HttpOnly session cookie, with analyses and research datasets scoped to that browser session. Clearing or expiring the cookie makes saved session data inaccessible. JSON and ZIP include saved research tables and PDF includes their provenance and summaries. Treat exports as potentially sensitive. Local molecular viewer inputs are transient. Command-line results stay in the selected folder until imported.
 
 ## Methods and files
 

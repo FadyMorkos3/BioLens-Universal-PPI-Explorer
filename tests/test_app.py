@@ -16,9 +16,41 @@ from backend import main
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(database, "DB_PATH", tmp_path / "test.sqlite3")
     database.init_db()
     return TestClient(main.app)
+
+
+def test_database_query_adapter_supports_postgres_placeholders(monkeypatch):
+    query = "SELECT id FROM analyses WHERE id=? AND user_id=?"
+    monkeypatch.setenv("DATABASE_URL", "postgresql://example/database")
+    assert database._adapt_query(query) == "SELECT id FROM analyses WHERE id=%s AND user_id=%s"
+
+    monkeypatch.delenv("DATABASE_URL")
+    assert database._adapt_query(query) == query
+
+
+def test_postgres_schema_initialization_uses_postgres_compatible_ddl(monkeypatch):
+    statements = []
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def execute(self, query, _params=()):
+            statements.append(query)
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://example/database")
+    monkeypatch.setattr(database, "connect", Connection)
+    database.init_db()
+
+    assert any("CREATE TABLE IF NOT EXISTS research_datasets" in query for query in statements)
+    assert any("ADD COLUMN IF NOT EXISTS user_id" in query for query in statements)
+    assert all("PRAGMA" not in query and "COLLATE NOCASE" not in query for query in statements)
 
 
 def guest_session(client: TestClient):
@@ -76,6 +108,7 @@ def test_analysis_is_user_scoped_and_update_delete_are_owner_only(client, monkey
 
 
 def test_additive_migration_preserves_and_assigns_legacy_analyses(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     legacy_db = tmp_path / "legacy.sqlite3"
     monkeypatch.setattr(database, "DB_PATH", legacy_db)
     with sqlite3.connect(legacy_db) as db:

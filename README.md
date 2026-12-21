@@ -59,12 +59,14 @@ npm --prefix frontend run build
 
 ```text
 frontend/  React, TypeScript, Vite, Cytoscape.js
-backend/   FastAPI routes, SQLite history, report/export service
+backend/   FastAPI routes, SQLite/PostgreSQL history, report/export service
 backend/services/providers.py  STRING, Open Targets, g:Profiler, Enrichr, MyGene.info clients
 backend/core/analyzer.py       Network construction, centrality, scoring, and communities
 ```
 
-SQLite guest identities, sessions, and analysis history are stored at `data/ppi_history.sqlite3`. A new browser session receives its own anonymous identity; legacy analyses without an owner are assigned to the first guest session. Clearing or expiring the session cookie makes that session's saved work inaccessible. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
+When `DATABASE_URL` is set, the API uses PostgreSQL through psycopg; otherwise it uses the local SQLite database at `data/ppi_history.sqlite3`. For a hosted deployment, set `DATABASE_URL` to the Supabase PostgreSQL connection string as a server-side API environment variable, not a `VITE_` frontend variable. Use Supabase's pooler connection for serverless deployments and set `PPI_COOKIE_SECURE=1` when serving over HTTPS. Vercel's FastAPI entrypoint is configured as `backend.main:app` in `pyproject.toml`. Tables are initialized by the API on startup.
+
+Each browser receives its own anonymous identity and session. Analyses are scoped to that session, not shared across all visitors. Clearing or expiring the session cookie makes that session's saved work inaccessible. Existing SQLite data is not automatically copied to Supabase. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
 
 ## Tests
 
