@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import uuid
 import csv
@@ -13,7 +14,8 @@ import pandas as pd
 import requests
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from backend.core.analyzer import build_analysis
 from backend.core import auth, database, reports
@@ -26,7 +28,9 @@ from backend.services import providers
 
 app = FastAPI(title="Universal PPI Explorer API", version="1.0.0",
               description="Universal, evidence-aware protein association network analysis API")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"] + [
+    origin.strip().rstrip("/") for origin in os.getenv("PPI_CORS_ORIGINS", "").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS,
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 database.init_db()
 
@@ -390,3 +394,26 @@ def delete_analysis(analysis_id: str, user: dict[str, str] = Depends(auth.curren
     if not database.delete_analysis(analysis_id, user["id"]):
         raise HTTPException(404, "Analysis not found")
     return {"status": "deleted", "id": analysis_id}
+
+
+# Serve the built Vite frontend from the same origin so the session cookie works
+# without cross-site configuration. Registered last so every /api route wins.
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+
+if (FRONTEND_DIST / "index.html").is_file():
+    if (FRONTEND_DIST / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+    @app.api_route("/api/{unknown_path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+                   include_in_schema=False)
+    def unknown_api_route(unknown_path: str) -> None:
+        raise HTTPException(404, "Not Found")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str) -> FileResponse:
+        if full_path == "api":
+            raise HTTPException(404, "Not Found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if full_path and candidate.is_file() and candidate.is_relative_to(FRONTEND_DIST):
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST / "index.html", headers={"Cache-Control": "no-cache"})
