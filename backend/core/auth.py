@@ -29,7 +29,7 @@ def _new_session(user_id: str, response: Response) -> None:
     token_hash = hashlib.sha256(raw_token.encode("ascii")).hexdigest()
     database.save_session(token_hash, user_id, _iso(now), _iso(expires))
     response.set_cookie(SESSION_COOKIE, raw_token, max_age=SESSION_DAYS * 86400,
-        httponly=True, secure=os.getenv("PPI_COOKIE_SECURE", "0") == "1",
+        httponly=True, secure=os.getenv("PPI_COOKIE_SECURE", "1" if os.getenv("VERCEL") else "0") == "1",
         samesite="lax", path="/")
 
 
