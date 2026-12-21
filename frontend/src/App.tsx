@@ -35,7 +35,7 @@ function Shell() {
       <Link className="workspace-switch" to="/structures">3D structure viewer</Link><Link className="workspace-switch" to="/#als">ALS case study <ArrowRight size={14}/></Link>
       <div className="nav-label">DISCOVERY PIPELINE</div>
       <nav className="main-nav">
-        <NavLink to="/" end onClick={close}><LayoutDashboard size={17}/> Dashboard <span className="nav-key">01</span></NavLink>
+        <NavLink to="/workspace" end onClick={close}><LayoutDashboard size={17}/> Dashboard <span className="nav-key">01</span></NavLink>
         <NavLink to="/analysis/new" onClick={close}><FlaskConical size={17}/> New analysis <span className="nav-key">02</span></NavLink>
       </nav>
       <div className="nav-label results-nav-label">ANALYSIS TOOLS</div>
@@ -56,7 +56,7 @@ function Shell() {
 }
 
 function titleFor(path: string) {
-  if (path === '/') return 'Dashboard'
+  if (path === '/workspace') return 'Dashboard'
   if (path.includes('/analysis/new')) return 'New analysis'
   if (path === '/gene-sets') return 'Gene intersection'
   const page = path.split('/').pop() || ''
@@ -114,9 +114,9 @@ export default function App() {
   if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your anonymous workspace…</div>
   if (sessionError) return <div className="auth-loading"><div className="alert alert-error">Could not start an anonymous workspace: {sessionError}</div></div>
   if (location.pathname==='/structures') return <main className="standalone"><Link to="/">← Back to home</Link><Structures/></main>
-  if (user && location.pathname==='/' && ['#als','#domains','#pipeline','#security'].includes(location.hash)) return <PublicHome onLaunch={()=>navigate('/analysis/new')}/>
+  if (location.pathname==='/') return <PublicHome onLaunch={()=>navigate('/workspace')}/>
   return <AppContext.Provider value={context}><Routes><Route element={<Shell/>}>
-    <Route path="/" element={<Dashboard/>}/><Route path="/analysis/new" element={<NewAnalysis/>}/>
+    <Route path="/workspace" element={<Dashboard/>}/><Route path="/analysis/new" element={<NewAnalysis/>}/>
     <Route path="/analysis/:id/overview" element={<Overview/>}/><Route path="/analysis/:id/network" element={<NetworkPage/>}/><Route path="/analysis/:id/genes" element={<GeneExplorer/>}/><Route path="/analysis/:id/scoring" element={<Ranking/>}/><Route path="/analysis/:id/communities" element={<Communities/>}/><Route path="/analysis/:id/enrichment" element={<Enrichment/>}/><Route path="/analysis/:id/disease" element={<DiseaseEvidence/>}/><Route path="/analysis/:id/compare" element={<Compare/>}/><Route path="/analysis/:id/research-data" element={<ResearchDataPage/>}/>
     <Route path="/gene-sets" element={<GeneSetIntersection/>}/><Route path="/history" element={<HistoryPage/>}/><Route path="/reports" element={<Reports/>}/><Route path="/settings" element={<SettingsPage/>}/>
     <Route path="*" element={<Dashboard/>}/></Route></Routes></AppContext.Provider>
