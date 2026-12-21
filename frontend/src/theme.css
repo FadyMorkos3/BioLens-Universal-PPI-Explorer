@@ -51,7 +51,7 @@ html[data-theme="dark"] .app-shell,html[data-theme="dark"] .main-column,html[dat
 html[data-theme="dark"] .sidebar{background:#15232b;color:#c0cdd1;border-color:#2b3c44}
 html[data-theme="dark"] .brand{color:#f0f5f6}
 html[data-theme="dark"] .brand small,html[data-theme="dark"] .nav-label{color:#8ea2a8}
-html[data-theme="dark"] .brand-mark{background:#203d40;color:#67d2bb}
+html[data-theme="dark"] .brand-mark{background:#203d40;border-color:#67d2bb66;color:#67d2bb}
 html[data-theme="dark"] .workspace-switch,html[data-theme="dark"] .api-status{background:#1b2b33;border-color:#30414a;color:#d4e0e3}
 html[data-theme="dark"] .api-status b,html[data-theme="dark"] .profile-user b{color:#e4edf0}
 html[data-theme="dark"] .api-status small,html[data-theme="dark"] .profile-user small{color:#9eb0b6}
@@ -63,6 +63,8 @@ html[data-theme="dark"] .sidebar-bottom,html[data-theme="dark"] .profile{border-
 html[data-theme="dark"] .topbar{background:rgba(21,34,42,.96);border-color:#30414a}
 html[data-theme="dark"] .breadcrumbs{color:#9db0b6}
 html[data-theme="dark"] .breadcrumbs b{color:#e5eef0}
+html[data-theme="dark"] .landing-return{background:#1a2931;border-color:#40525a;color:#91dcca}
+html[data-theme="dark"] .landing-return:hover{background:#243840;border-color:#60bba9;color:#b4eee1}
 html[data-theme="dark"] .live-indicator,html[data-theme="dark"] .help-button{color:#c1d0d4}
 html[data-theme="dark"] .app-footer{background:#15232b;border-color:#30414a;color:#9eb0b6}
 html[data-theme="dark"] .card,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .inline-empty,html[data-theme="dark"] .empty-state,html[data-theme="dark"] .discovery-panel,html[data-theme="dark"] .mapping-review,html[data-theme="dark"] .research-plot-wrap,html[data-theme="dark"] .table-scroll{background:var(--surface);border-color:var(--border);color:var(--text)}

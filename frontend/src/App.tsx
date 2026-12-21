@@ -56,7 +56,7 @@ function Shell() {
     </aside>
     {open && <button className="scrim" onClick={close} aria-label="Close navigation"/>}
     <div className="main-column">
-      <header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div className="breadcrumbs"><span>Workspace</span><ChevronLeft size={13} className="crumb-arrow"/><b>{titleFor(location.pathname)}</b></div><div className="topbar-right"><span className="live-indicator"><i/> Live databases</span><button className="help-button"><CircleHelp size={16}/><span>Help</span></button><ThemeToggle theme={theme} onToggle={toggleTheme}/></div></header>
+      <header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20}/></button><Link className="landing-return" to="/" aria-label="Return to landing page"><ChevronLeft size={14}/><span>Landing</span></Link><div className="breadcrumbs"><span>Workspace</span><ChevronLeft size={13} className="crumb-arrow"/><b>{titleFor(location.pathname)}</b></div><div className="topbar-right"><span className="live-indicator"><i/> Live databases</span><button className="help-button"><CircleHelp size={16}/><span>Help</span></button><ThemeToggle theme={theme} onToggle={toggleTheme}/></div></header>
       <main className="page-content"><Outlet/></main>
       <footer className="app-footer"><span>BioLens <b>·</b> Research & education use only</span><span>STRING data may include functional associations; scores do not establish causation.</span></footer>
     </div>
