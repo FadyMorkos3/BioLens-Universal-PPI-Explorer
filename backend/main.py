@@ -6,6 +6,7 @@ import os
 import re
 import uuid
 import csv
+from urllib.parse import quote
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -429,6 +430,63 @@ def delete_analysis(analysis_id: str, user: dict[str, str] = Depends(auth.curren
     if not database.delete_analysis(analysis_id, user["id"]):
         raise HTTPException(404, "Analysis not found")
     return {"status": "deleted", "id": analysis_id}
+
+
+@app.get("/api/structures/receptor")
+def fetch_receptor(pdb_id: str) -> Response:
+    pdb_id = pdb_id.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{4}", pdb_id):
+        raise HTTPException(422, "Enter a valid four-character PDB ID.")
+    try:
+        response = requests.get(
+            f"https://files.rcsb.org/download/{pdb_id}.pdb",
+            timeout=30,
+            headers={"User-Agent": "BioLens/1.0"},
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        raise HTTPException(502, f"RCSB structure retrieval failed: {exc}") from exc
+    if "ATOM  " not in response.text:
+        raise HTTPException(404, f"RCSB returned no atomic coordinates for PDB ID {pdb_id}.")
+    return Response(
+        response.text,
+        media_type="chemical/x-pdb",
+        headers={"Content-Disposition": f'inline; filename="{pdb_id}.pdb"'},
+    )
+
+
+@app.get("/api/structures/ligand")
+def fetch_ligand(query: str, kind: str = "cid") -> Response:
+    query = query.strip()
+    kind = kind.strip().lower()
+    if not query:
+        raise HTTPException(422, "Enter a PubChem CID, name, or SMILES value.")
+    if kind not in {"cid", "name", "smiles"}:
+        raise HTTPException(422, "Ligand lookup type must be cid, name, or smiles.")
+    if kind == "cid":
+        if not re.fullmatch(r"[0-9]+", query):
+            raise HTTPException(422, "PubChem CID must contain digits only.")
+        identifier = f"cid/{quote(query, safe='')}"
+    else:
+        identifier = f"{kind}/{quote(query, safe='')}"
+    try:
+        response = requests.get(
+            f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/{identifier}/record/SDF",
+            params={"record_type": "3d"},
+            timeout=45,
+            headers={"User-Agent": "BioLens/1.0"},
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        raise HTTPException(502, f"PubChem ligand retrieval failed: {exc}") from exc
+    if "M  END" not in response.text:
+        raise HTTPException(404, "PubChem returned no 3D SDF coordinates for that ligand.")
+    safe_name = re.sub(r"[^A-Za-z0-9_-]+", "-", query).strip("-")[:80] or "ligand"
+    return Response(
+        response.text,
+        media_type="chemical/x-mdl-sdfile",
+        headers={"Content-Disposition": f'inline; filename="{safe_name}.sdf"'},
+    )
 
 
 # Serve the built Vite frontend from the same origin so the session cookie works

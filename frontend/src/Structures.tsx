@@ -23,23 +23,6 @@ async function readStructure(file:File){
   return {name:file.name,format:format==='mol'?'sdf':format,models}
 }
 
-function RunSetup(){
-  const [fields,setFields]=useState(['','','','','','','',''])
-  const [effort,setEffort]=useState(8)
-  const [seed,setSeed]=useState(42)
-  const labels=['Receptor filename','Ligand filename','Center X','Center Y','Center Z','Size X','Size Y','Size Z']
-  const valid=fields.every((v,i)=>i<2?/^[a-z0-9][a-z0-9_.-]*\.pdbqt$/i.test(v):v.trim()!==''&&Number.isFinite(+v)&&(i<5||+v>0))&&Number.isInteger(effort)&&effort>=1&&effort<=128&&Number.isInteger(seed)&&seed>0&&seed<2147483648
-  return <details className="vina-setup"><summary>Configure a local AutoDock Vina run</summary>
-    <p>Put prepared PDBQT files in the project folder. Enter filenames only. Choose a justified search box in angstroms for this receptor. The viewer does not prepare structures.</p>
-    <div className="review-controls">{labels.map((label,i)=><label key={label}>{label}<input type={i<2?'text':'number'} step="any" value={fields[i]} onChange={e=>setFields(fields.map((v,j)=>i===j?e.target.value:v))}/></label>)}
-    <label>Exhaustiveness<input type="number" min="1" max="128" value={effort} onChange={e=>setEffort(+e.target.value)}/></label>
-    <label>Seed<input type="number" min="1" value={seed} onChange={e=>setSeed(+e.target.value)}/></label></div>
-    {valid?<><p>Run in PowerShell from the project folder. Use a new output directory for each job.</p>
-    <code>{String.raw`.\.venv\Scripts\python.exe run_vina.py ${fields[0]} ${fields[1]} --center ${fields.slice(2,5).map(Number).join(' ')} --size ${fields.slice(5).map(Number).join(' ')} --seed ${seed} --exhaustiveness ${effort} --out vina-results`}</code></>:<p>Provide two .pdbqt names without spaces, six coordinates and positive box sizes. Use an integer seed and effort from 1 to 128.</p>}
-    <p>Check run.json for progress. Load pose-1.pdbqt above and import scores.csv under Research data → Docking. Each run stays on your computer.</p>
-  </details>
-}
-
 export function Structures(){
   const box=useRef<HTMLDivElement>(null)
   const viewer=useRef<any>(null)
@@ -48,6 +31,11 @@ export function Structures(){
   const [style,setStyle]=useState('cartoon')
   const [message,setMessage]=useState('')
   const [error,setError]=useState('')
+  const [pdbId,setPdbId]=useState('1IEP')
+  const [ligandQuery,setLigandQuery]=useState('aspirin')
+  const [ligandKind,setLigandKind]=useState('name')
+  const [fetching,setFetching]=useState<'receptor'|'ligand'|null>(null)
+
   useEffect(()=>{
     const el=box.current!
     const observer=new ResizeObserver(()=>viewer.current?.resize())
@@ -57,7 +45,7 @@ export function Structures(){
   useEffect(()=>{
     let disposed=false
     if(!files.some(Boolean)){viewer.current?.clear();viewer.current?.render();setMessage('');return}
-    setMessage('Loading coordinates…')
+    setMessage('Loading coordinates...')
     loadLibrary().then(lib=>{
       if(disposed)return
       const v=viewer.current??=lib.createViewer(box.current,{backgroundColor:'#101d32'})
@@ -72,36 +60,66 @@ export function Structures(){
         if(f.format==='pdbqt'&&atoms.length!==coordinates.split('\n').length){v.clear();v.render();throw Error('Incomplete PDBQT atom list.')}
         if(!atoms.length||atoms.some((a:any)=>![a.x,a.y,a.z].every(Number.isFinite)))throw Error('Invalid coordinates.')
         model.setStyle({},i?{stick:{colorscheme:'orangeCarbon',radius:.22}}:style==='cartoon'?{cartoon:{color:'spectrum'},line:{opacity:.25}}:{stick:{radius:.12}})
-        return f.name+' · '+atoms.length+' atoms'
+        return f.name+' - '+atoms.length+' atoms'
       })
       v.zoomTo();v.render()
       setMessage(descriptions.filter(Boolean).join(' / '))
     }).catch(e=>{if(!disposed)setMessage('Cannot display structure. Check WebGL and file format. '+e.message)})
     return ()=>{disposed=true}
   },[files,pose,style])
+
   return <div className="mol-review">
     <h3>Structure & pose viewer</h3>
-    <p>Open local PDB, PDBQT or SDF files in the same coordinate frame. Files stay in this tab. PDBQT bonds are inferred for display. Drag to rotate and scroll to zoom.</p>
-    <div className="review-controls">{['Receptor','Ligand or Vina output'].map((label,i)=><label key={label}>{label}<input type="file" accept=".pdb,.pdbqt,.sdf,.mol" onChange={async e=>{
+    <p>Fetch a receptor from RCSB PDB or a ligand from PubChem inside BioLens, or open local PDB, PDBQT or SDF files. Drag to rotate and scroll to zoom.</p>
+    <div className="structure-fetch-grid">
+      <div className="structure-fetch-card">
+        <b>Receptor</b>
+        <div className="review-controls">
+          <label>PDB ID<input value={pdbId} maxLength={4} placeholder="1IEP" onChange={e=>setPdbId(e.target.value.toUpperCase())}/></label>
+          <button disabled={fetching!==null||!/^[A-Z0-9]{4}$/.test(pdbId)} onClick={async()=>{
+            setFetching('receptor');setError('')
+            try{
+              const response=await fetch(`/api/structures/receptor?pdb_id=${encodeURIComponent(pdbId)}`)
+              if(!response.ok)throw Error((await response.json().catch(()=>({}))).detail||'Receptor fetch failed')
+              const text=await response.text()
+              const receptor=await readStructure(new File([text],`${pdbId.toUpperCase()}.pdb`))
+              setPose(0);setFiles(old=>{const next=[...old];next[0]=receptor;return next})
+            }catch(err:any){setError(err.message||'Receptor fetch failed')}finally{setFetching(null)}
+          }}>{fetching==='receptor'?'Fetching...':'Fetch receptor'}</button>
+        </div>
+        <small>Source: RCSB PDB. Example: 1IEP.</small>
+      </div>
+      <div className="structure-fetch-card">
+        <b>Ligand</b>
+        <div className="review-controls">
+          <label>Lookup type<select value={ligandKind} onChange={e=>setLigandKind(e.target.value)}><option value="name">Name</option><option value="cid">PubChem CID</option><option value="smiles">SMILES</option></select></label>
+          <label>{ligandKind==='cid'?'CID':ligandKind==='smiles'?'SMILES':'Compound name'}<input value={ligandQuery} placeholder={ligandKind==='cid'?'5291':ligandKind==='smiles'?'CC(=O)OC1=CC=CC=C1C(=O)O':'aspirin'} onChange={e=>setLigandQuery(e.target.value)}/></label>
+          <button disabled={fetching!==null||!ligandQuery.trim()} onClick={async()=>{
+            setFetching('ligand');setError('')
+            try{
+              const params=new URLSearchParams({query:ligandQuery.trim(),kind:ligandKind})
+              const response=await fetch(`/api/structures/ligand?${params}`)
+              if(!response.ok)throw Error((await response.json().catch(()=>({}))).detail||'Ligand fetch failed')
+              const text=await response.text()
+              const name=(response.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)?.[1]||'ligand.sdf'
+              const ligand=await readStructure(new File([text],name))
+              setPose(0);setFiles(old=>{const next=[...old];next[1]=ligand;return next})
+            }catch(err:any){setError(err.message||'Ligand fetch failed')}finally{setFetching(null)}
+          }}>{fetching==='ligand'?'Fetching...':'Fetch ligand'}</button>
+        </div>
+        <small>Source: PubChem 3D SDF. A fetched ligand is not docked into the receptor unless coordinates come from the same docking job.</small>
+      </div>
+    </div>
+    <div className="review-controls">{['Receptor file','Ligand or Vina output file'].map((label,i)=><label key={label}>{label}<input type="file" accept=".pdb,.pdbqt,.sdf,.mol" onChange={async e=>{
       const file=e.target.files?.[0];if(!file)return
       e.target.value=''
       try{const f=await readStructure(file);setError('');setPose(0);setFiles(old=>{const next=[...old];next[i]=f;return next})}catch(err:any){setError(err.message)}
     }}/></label>)}
     <select aria-label="Receptor style" value={style} onChange={e=>setStyle(e.target.value)}><option value="cartoon">Backbone</option><option value="stick">Sticks</option></select>
     {files[1]&&<select aria-label="Pose" value={pose} onChange={e=>setPose(+e.target.value)}>{files[1].models.map((m,i)=><option key={i} value={i}>Pose {i+1} {m.match(/REMARK VINA RESULT:\s*(-?[\d.]+)/)?.[1]}</option>)}</select>}
-    <button onClick={async()=>{
-      try{
-        const response=await fetch('/mol/1iep-poses.pdbqt')
-        if(!response.ok) throw Error('Example unavailable')
-        const sample=await readStructure(new File([await response.text()],'1IEP-example.pdbqt'))
-        setPose(0);setFiles([undefined,sample]);setError('')
-      }catch(e:any){setError(e.message)}
-    }}>Try 1IEP ligand poses</button>
-    <button onClick={()=>{setFiles([]);setPose(0);setError('')}}>Clear</button></div>
-    {files[1]?.name==='1IEP-example.pdbqt'&&<p>Local Vina 1.2.7 software test · 1IEP tutorial · seed 42 · exhaustiveness 1 · kcal/mol. Ligand only. Unrelated to the ALS case study.</p>}
-    {error&&<p role="alert">{error}</p>}<p aria-live="polite">{message}</p>
+    <button onClick={()=>{setFiles([]);setPose(0);setError('');setMessage('')}}>Clear</button></div>
+    {error&&<p role="alert" className="alert alert-error">{error}</p>}<p aria-live="polite">{message}</p>
     <div ref={box} style={{display:files.some(Boolean)?'block':'none',position:'relative',height:410,overflow:'hidden',borderRadius:14}}/>
-    <RunSetup/>
   </div>
 }
 

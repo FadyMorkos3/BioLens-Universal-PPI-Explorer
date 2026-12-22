@@ -56,6 +56,15 @@
 @media print{.sidebar,.topbar,.review-controls,.research-import-card{display:none!important}.app-main{margin:0!important}.research-result-card{break-inside:avoid}.table-scroll{overflow:visible}}
 .standalone{max-width:1100px;margin:4vw auto;padding:clamp(16px,4vw,48px);background:white;border-radius:18px}.standalone h3{font-size:28px;margin:24px 0 12px}.standalone a{color:#077773}.mol-review button{cursor:pointer}.mol-review button:hover{background:#d7f7ef}
 .vina-setup{padding:18px 0;border-top:1px solid #ccdce3}.vina-setup summary{cursor:pointer;font-weight:600;color:#08756e}.vina-setup code{display:block;padding:18px;border-radius:12px;background:#132339;color:#a6f9ec;overflow-wrap:anywhere;user-select:all}.vina-setup input{padding:8px;border:1px solid #c8d5e1;border-radius:6px;width:155px}.mol-review p{margin:14px 0}.review-controls label{max-width:100%}
+
+.structure-fetch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.structure-fetch-card{padding:14px;border:1px solid #dbe7ea;border-radius:12px;background:#f7fbfc}
+.structure-fetch-card b{display:block;margin-bottom:8px;color:#1a4250;font-size:14px}
+.structure-fetch-card small{display:block;margin-top:8px;color:#5f7480;font-size:12px;line-height:1.5}
+.structure-fetch-card .review-controls{padding:0;background:transparent;gap:10px;align-items:end}
+.structure-fetch-card input,.structure-fetch-card select{min-width:140px}
+@media(max-width:900px){.structure-fetch-grid{grid-template-columns:1fr}}
+
 @media(max-width:600px){.app-shell .landing-return{width:34px;padding:0;justify-content:center}.app-shell .landing-return span{display:none}.app-shell .breadcrumbs{margin-left:8px}}
 
 /* Gene profile identifier rows */
