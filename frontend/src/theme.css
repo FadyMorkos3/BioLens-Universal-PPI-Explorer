@@ -50,7 +50,7 @@ html[data-theme="dark"] body{background:var(--shell-bg);color:var(--text)}
 html[data-theme="dark"] .app-shell,html[data-theme="dark"] .main-column,html[data-theme="dark"] .page-content{background:var(--shell-bg);color:var(--text)}
 html[data-theme="dark"] .sidebar{background:#15232b;color:#c0cdd1;border-color:#2b3c44}
 html[data-theme="dark"] .brand{color:#f0f5f6}
-html[data-theme="dark"] .brand small,html[data-theme="dark"] .nav-label{color:#8ea2a8}
+html[data-theme="dark"] .brand small,html[data-theme="dark"] .nav-label{color:#9cb0b6}
 html[data-theme="dark"] .brand-mark{background:#203d40;border-color:#67d2bb66;color:#67d2bb}
 html[data-theme="dark"] .workspace-switch,html[data-theme="dark"] .api-status{background:#1b2b33;border-color:#30414a;color:#d4e0e3}
 html[data-theme="dark"] .api-status b,html[data-theme="dark"] .profile-user b{color:#e4edf0}
@@ -88,7 +88,9 @@ html[data-theme="dark"] .theme-toggle:hover{background:#243840;border-color:#60b
 
 html[data-theme="light"] .biolens-landing{background:#f3f8f6;color:#18323a}
 html[data-theme="light"] .landing-nav{background:#f8fbfa;border-color:#dbe8e3}
-html[data-theme="light"] .landing-brand{color:#15323a}
+html[data-theme="light"] .landing-wordmark strong{color:#15323a}
+html[data-theme="light"] .landing-wordmark small{color:#5e7b78}
+html[data-theme="light"] .landing-mark{background:#eaf6f2;border-color:#8fcfbe;color:#1f8a78}
 html[data-theme="light"] .landing-nav nav{color:#536970}
 html[data-theme="light"] .landing-nav nav a:hover,html[data-theme="light"] .landing-secondary:hover{color:#087d70}
 html[data-theme="light"] .landing-nav-actions .theme-toggle{background:#fff;border-color:#cdded8;color:#28434a}
@@ -110,7 +112,7 @@ html[data-theme="light"] .landing-security article{border-color:#dce8e4}
 html[data-theme="light"] .landing-security article strong{color:#1e3d43}
 html[data-theme="light"] .landing-security article p,html[data-theme="light"] .study>p{color:#5c7075}
 html[data-theme="light"] .landing-footer{border-color:#dce8e4;color:#60777a}
-html[data-theme="light"] .landing-footer .landing-brand{color:#15323a}
+html[data-theme="light"] .landing-footer .landing-wordmark strong{color:#15323a}
 html[data-theme="light"] .study{border-color:#dce8e4}
 html[data-theme="light"] .study th,html[data-theme="light"] .study td{background:#fff;color:#314d52;border:1px solid #dce8e4}
 html[data-theme="light"] .study .pass{background:#dff4eb;color:#176d59}
@@ -211,3 +213,8 @@ html[data-theme="dark"] .partner-control label,html[data-theme="dark"] .toggle-r
 html[data-theme="dark"] .partner-control input{background:#111c23;border-color:#40525b;color:var(--text)}
 html[data-theme="dark"] .upload-copy b{color:#dbeae7}
 html[data-theme="dark"] .upload-copy small,html[data-theme="dark"] .upload-zone b,html[data-theme="dark"] .upload-zone small{color:#a9bcba}
+
+html[data-theme="dark"] .landing-wordmark strong{color:#f3f8fb}
+html[data-theme="dark"] .landing-wordmark small{color:#a8bbc4}
+html[data-theme="dark"] .landing-mark{background:#203d40;border-color:#67d2bb66;color:#67d2bb}
+html[data-theme="dark"] .landing-footer .landing-wordmark strong{color:#f3f8fb}
