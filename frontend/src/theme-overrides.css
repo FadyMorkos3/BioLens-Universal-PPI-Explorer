@@ -1,0 +1,328 @@
+/* =========================================================
+   Workspace-wide typography, spacing and dark-mode completion
+   Loaded after styles.css and theme.css.
+   ========================================================= */
+
+/* ---------- Readable sizing on every workspace page ---------- */
+.app-shell .eyebrow{font-size:11px;letter-spacing:1.2px}
+.app-shell .text-link{font-size:13px}
+.app-shell .button{font-size:13px;min-height:42px}
+.app-shell .form-row-heading h3{font-size:15px}
+.app-shell .form-row-heading p{font-size:13px}
+.app-shell .field-label{font-size:14px}
+.app-shell .field-label span{font-size:11px}
+.app-shell .step-badge{font-size:11px}
+.app-shell .source-description{font-size:12px}
+.app-shell .micro-note{font-size:13px}
+.app-shell .science-note b,.app-shell .science-note small{font-size:12px}
+.app-shell .toggle-row b{font-size:14px}
+.app-shell .toggle-row small{font-size:12px}
+.app-shell .partner-control label{font-size:12px}
+.app-shell .range-hints{font-size:10px}
+.app-shell .alert{font-size:13px;line-height:1.65}
+.app-shell .scoring-callout{font-size:12px;line-height:1.6}
+.app-shell .detail-list span,.app-shell .detail-list b{font-size:13px}
+.app-shell .section-heading h2{font-size:19px}
+.app-shell .note-line{font-size:13px}
+.app-shell .loading-state{font-size:13px}
+.app-shell .empty-state h3{font-size:18px}
+.app-shell .empty-state p{font-size:13px}
+.app-shell .inline-empty b{font-size:15px}
+.app-shell .inline-empty span{font-size:13px}
+.app-shell .table-empty{font-size:13px}
+.app-shell .pill{font-size:12px;padding:5px 10px}
+.app-shell .stat-top{font-size:13px}
+.app-shell .stat-card strong{font-size:30px}
+.app-shell .stat-card small{font-size:12px;white-space:normal;line-height:1.45}
+.app-shell .recent-main b{font-size:15px}
+.app-shell .recent-main small,.app-shell .recent-date{font-size:12px}
+.app-shell .quick-card p{font-size:13px}
+.app-shell .quick-check{font-size:12px}
+.app-shell .source-strip{font-size:11px}
+.app-shell .source-strip b{font-size:11px}
+.app-shell .priority-rank{font-size:12px}
+.app-shell .priority-gene b{font-size:13px}
+.app-shell .priority-gene small{font-size:11px}
+.app-shell .priority-score{font-size:18px}
+.app-shell .priority-score small{font-size:10px}
+.app-shell .network-stats-row span{font-size:12px}
+.app-shell .network-stats-row b{font-size:18px}
+.app-shell .network-search input{font-size:13px}
+.app-shell .filter-control{font-size:12px}
+.app-shell .filter-control b{font-size:12px}
+.app-shell .network-legend{font-size:12px}
+.app-shell .network-compact .network-legend{font-size:11px}
+.app-shell .node-inspector .inspector-eyebrow{font-size:10px}
+.app-shell .node-inspector h3{font-size:18px}
+.app-shell .node-inspector .detail-list span,.app-shell .node-inspector .detail-list b{font-size:12px}
+.app-shell .node-inspector .full-button{font-size:12px}
+.app-shell .confidence-meter>div:first-child{font-size:12px}
+.app-shell .confidence-meter b{font-size:12px}
+.app-shell .evidence-row{font-size:12px}
+.app-shell .evidence-row b{font-size:12px}
+.app-shell .network-evidence-note{font-size:12px;line-height:1.6}
+.app-shell .network-empty{font-size:13px}
+.app-shell .score-method-card>div:nth-child(2)>b{font-size:14px}
+.app-shell .score-method-card p{font-size:12px;line-height:1.6}
+.app-shell .weight-tags span{font-size:11px}
+.app-shell .rank-number,.app-shell .gene-table-name,.app-shell .score-bar-cell strong{font-size:12px}
+.app-shell .community-stats{font-size:12px}
+.app-shell .community-stats b{font-size:14px}
+.app-shell .community-card h3{font-size:17px}
+.app-shell .community-enrichment b,.app-shell .community-enrichment small{font-size:12px}
+.app-shell .gene-cloud a{font-size:11px;padding:6px 9px}
+.app-shell .group-segments button{font-size:12px}
+.app-shell .enrichment-summary{font-size:13px}
+.app-shell .term-cell b{font-size:13px}
+.app-shell .term-cell small,.app-shell .pvalue,.app-shell .pvalue-significant,.app-shell .overlap-genes{font-size:11px}
+.app-shell .evidence-banner b{font-size:14px}
+.app-shell .evidence-banner p{font-size:12px}
+.app-shell .evidence-empty h3{font-size:18px}
+.app-shell .evidence-empty p{font-size:13px}
+.app-shell .comparison-suggestions button{font-size:11px}
+.app-shell .compare-gene-heading b{font-size:13px}
+.app-shell .compare-gene-heading small{font-size:11px}
+.app-shell .compare-big-score{font-size:32px}
+.app-shell .compare-big-score small{font-size:12px}
+.app-shell .compare-metric-row{font-size:12px}
+.app-shell .compare-metric-row b{font-size:12px}
+.app-shell .history-title b{font-size:13px}
+.app-shell .history-title small{font-size:11px}
+.app-shell .history-settings{font-size:12px}
+.app-shell .table-action{font-size:12px;padding:7px 11px}
+.app-shell .report-main b{font-size:14px}
+.app-shell .report-main small{font-size:12px}
+.app-shell .report-buttons .button{font-size:12px}
+.app-shell .service-row b{font-size:14px}
+.app-shell .service-row small{font-size:13px}
+.app-shell .settings-explainer{font-size:14px}
+.app-shell .method-weight-list span{font-size:13px}
+.app-shell .method-weight-list>b,.app-shell .method-weight-list>div>b{font-size:13px}
+.app-shell .settings-grid .scoring-callout{font-size:13px}
+.app-shell .settings-grid .detail-list span,.app-shell .settings-grid .detail-list b{font-size:13px}
+.app-shell .retention-panel b{font-size:14px}
+.app-shell .retention-panel p{font-size:13px}
+.app-shell .retention-panel code{font-size:12px}
+.app-shell .species-chips .pill{font-size:12px}
+.app-shell .gene-list-item b{font-size:12px}
+.app-shell .gene-list-item small{font-size:11px}
+.app-shell .mini-score{font-size:12px!important}
+.app-shell .gene-profile-heading h2{font-size:22px}
+.app-shell .gene-profile-heading span:not(.pill){font-size:12px}
+.app-shell .profile-stats .stat-card small{font-size:11px}
+.app-shell .research-description{font-size:13px;line-height:1.65}
+.app-shell .research-expected{font-size:12px}
+.app-shell .research-expected code{font-size:12px}
+.app-shell .research-source-line{font-size:12px}
+.app-shell .research-disclaimer{font-size:12px;line-height:1.6}
+.app-shell .research-plot text{font-size:11px}
+.app-shell .drug-gene-select label{font-size:12px;padding:7px 10px}
+.app-shell .docking-matrix td{font-size:12px}
+.app-shell .mapping-review-head{font-size:10px}
+.app-shell .mapping-review-row{font-size:12px}
+.app-shell .mapping-review-row select{font-size:12px}
+.app-shell .upload-zone b{font-size:15px}
+.app-shell .upload-zone small{font-size:13px}
+.app-shell .gene-set-card-heading input{font-size:14px}
+.app-shell .gene-set-textarea{font-size:14px}
+.app-shell .gene-set-actions{font-size:12px}
+.app-shell .gene-set-upload b{font-size:14px}
+.app-shell .gene-set-upload small{font-size:12px}
+.app-shell .venn-circle b,.app-shell .venn-shared b{font-size:28px}
+.app-shell .venn-circle small,.app-shell .venn-shared small{font-size:12px}
+.app-shell .overlap-legend{font-size:12px}
+.app-shell .gene-subsets b,.app-shell .gene-subsets span{font-size:12px}
+.app-shell .library-chips button{font-size:12px}
+.app-shell .segmented button{font-size:13px}
+.app-shell .source-tags .pill{font-size:11px}
+.app-shell .mono{font-size:12px}
+/* Give wider inspector and controls room for the larger text */
+.app-shell .network-layout{grid-template-columns:minmax(0,1fr) 260px}
+.app-shell .gene-set-card-heading{grid-template-columns:40px minmax(0,1fr)}
+.app-shell .nav-key{font-size:11px}
+.app-shell .compact-empty{font-size:13px}
+.app-shell .card{padding:23px}
+
+/* ---------- Dark mode: shared primitives & empty states ---------- */
+html[data-theme="dark"] .auth-loading{background:var(--shell-bg);color:var(--text)}
+html[data-theme="dark"] .eyebrow{color:#7bdcc4}
+html[data-theme="dark"] .text-link{color:#7fe0ca}
+html[data-theme="dark"] .text-link:hover{color:#b6f5e6}
+html[data-theme="dark"] .field-label{color:#d8e6e8}
+html[data-theme="dark"] .field-label span{color:#9fb4b9}
+html[data-theme="dark"] .form-divider{background:#30414a}
+html[data-theme="dark"] .form-row-heading h3{color:var(--text)}
+html[data-theme="dark"] .form-row-heading p{color:#b5c7cb}
+html[data-theme="dark"] .card-kicker>span{background:#163a36;color:#8be2cf}
+html[data-theme="dark"] .pill{background:#1e3038;border-color:#354b54;color:#c8d8dc}
+html[data-theme="dark"] .pill-green{background:#163a34;border-color:#2f7668;color:#9ae8d5}
+html[data-theme="dark"] .pill-blue{background:#1b2e40;border-color:#355875;color:#a8d0f0}
+html[data-theme="dark"] .pill-amber{background:#3a3020;border-color:#6b5734;color:#f2d29a}
+html[data-theme="dark"] .pill-red{background:#3a2326;border-color:#6e4346;color:#f2c0bc}
+html[data-theme="dark"] .pill-neutral{background:#1e3038;border-color:#354b54;color:#c8d8dc}
+html[data-theme="dark"] .loading-state{color:#b4c7cc}
+html[data-theme="dark"] .spinner{border-color:#2c444d;border-top-color:#67d2bb}
+html[data-theme="dark"] .empty-state h3{color:var(--text)}
+html[data-theme="dark"] .empty-state p{color:#bfd0d4}
+html[data-theme="dark"] .empty-icon{background:#1d3b3d;color:#67d2bb}
+html[data-theme="dark"] .inline-empty b{color:#e4edf0}
+html[data-theme="dark"] .inline-empty span{color:#b4c7cc}
+html[data-theme="dark"] .table-empty{color:#a9bdc1}
+html[data-theme="dark"] .slider-label>b{color:#86e3ce}
+html[data-theme="dark"] .app-shell .icon-btn{color:#c6d7db}
+html[data-theme="dark"] .button-light{background:#163a34;color:#9ae8d5}
+html[data-theme="dark"] .button-light:hover{background:#1d4c43}
+html[data-theme="dark"] .avatar{background:#1d3b3d;color:#8be2cf}
+
+/* ---------- Dashboard ---------- */
+html[data-theme="dark"] .stat-card{background:var(--surface);border-color:var(--border)}
+html[data-theme="dark"] .stat-top{color:#a9bdc1}
+html[data-theme="dark"] .stat-top svg{color:#67d2bb}
+html[data-theme="dark"] .stat-lavender .stat-top svg{color:#b5a4f0}
+html[data-theme="dark"] .stat-blue .stat-top svg{color:#7cb8f0}
+html[data-theme="dark"] .stat-amber .stat-top svg{color:#f0bd7c}
+html[data-theme="dark"] .stat-card strong{color:#f0f7f7}
+html[data-theme="dark"] .stat-card small{color:#a9bdc1}
+html[data-theme="dark"] .recent-row{border-color:#2c3e47}
+html[data-theme="dark"] .recent-icon{background:#1d3b3d;color:#8be2cf}
+html[data-theme="dark"] .recent-1{background:#2a2540;color:#d2c6ff}
+html[data-theme="dark"] .recent-2{background:#3a3020;color:#f0bd7c}
+html[data-theme="dark"] .recent-main b{color:#e4edf0}
+html[data-theme="dark"] .recent-main small,html[data-theme="dark"] .recent-date{color:#a5b9be}
+html[data-theme="dark"] .recent-arrow{color:#7c949b}
+html[data-theme="dark"] .quick-card{background:#15242c;border-color:#344954}
+html[data-theme="dark"] .quick-icon{background:#1d3b3d;color:#8be2cf}
+html[data-theme="dark"] .quick-card p{color:#bfd0d4}
+html[data-theme="dark"] .quick-check{color:#bfd0d4}
+html[data-theme="dark"] .quick-check svg{color:#67d2bb}
+html[data-theme="dark"] .source-strip{color:#a5b9be}
+html[data-theme="dark"] .source-strip b{color:#d8e6e8}
+html[data-theme="dark"] .source-strip i{color:#5c727a}
+html[data-theme="dark"] .source-note{color:#9cb2b7}
+
+/* ---------- Overview ---------- */
+html[data-theme="dark"] .priority-row{border-color:#2c3e47}
+html[data-theme="dark"] .priority-rank{color:#8da4ab}
+html[data-theme="dark"] .priority-gene b{color:#e4edf0}
+html[data-theme="dark"] .priority-gene small{color:#a5b9be}
+html[data-theme="dark"] .priority-score{color:#7fe0ca}
+html[data-theme="dark"] .priority-score small{color:#9cb2b7}
+
+/* ---------- Network explorer ---------- */
+html[data-theme="dark"] .network-stats-row span{color:#a9bdc1}
+html[data-theme="dark"] .network-stats-row b{color:#e6f2f1}
+html[data-theme="dark"] .network-search{background:#111c23;border-color:#40525b;color:#9fb2b7}
+html[data-theme="dark"] .network-search:focus-within{border-color:#60c0ab;box-shadow:0 0 0 3px rgba(80,196,173,.14)}
+html[data-theme="dark"] .network-search input{color:var(--text)}
+html[data-theme="dark"] .filter-control{color:#b7c9cd}
+html[data-theme="dark"] .filter-control b{color:#7fe0ca}
+html[data-theme="dark"] .network-legend{color:#b7c9cd}
+html[data-theme="dark"] .legend-seed{background:#63b69a;border-color:#1a554d}
+html[data-theme="dark"] .legend-partner{border-color:#18252d}
+html[data-theme="dark"] .legend-edge{background:#7fa9a3}
+html[data-theme="dark"] .node-inspector .inspector-eyebrow{color:#8adac8}
+html[data-theme="dark"] .node-inspector h3{color:var(--text)}
+html[data-theme="dark"] .node-inspector .detail-list span{color:#a5b9be}
+html[data-theme="dark"] .node-inspector .detail-list b{color:#e4edf0}
+html[data-theme="dark"] .confidence-meter>div:first-child{color:#a5b9be}
+html[data-theme="dark"] .confidence-meter b{color:#7fe0ca}
+html[data-theme="dark"] .meter-track,html[data-theme="dark"] .score-bar-cell i{background:#263a43}
+html[data-theme="dark"] .meter-track i,html[data-theme="dark"] .score-bar-cell i b{background:#57c9ae}
+html[data-theme="dark"] .evidence-row{color:#a5b9be;border-color:#2c3e47}
+html[data-theme="dark"] .evidence-row b{color:#d8e6e8}
+html[data-theme="dark"] .network-evidence-note{background:#173138;border-color:#36545a;color:#bfd0d4}
+html[data-theme="dark"] .network-evidence-note svg{color:#78d7c2}
+html[data-theme="dark"] .network-empty{color:#a5b9be}
+html[data-theme="dark"] .network-empty b{color:#d8e6e8}
+
+/* ---------- Gene explorer ---------- */
+html[data-theme="dark"] .gene-list-item{border-color:#2c3e47}
+html[data-theme="dark"] .gene-list-item b{color:#e4edf0}
+html[data-theme="dark"] .gene-list-item small{color:#a5b9be}
+html[data-theme="dark"] .gene-profile-heading>div:nth-child(2)>span{color:#bfd0d4}
+
+/* ---------- Scoring & ranking ---------- */
+html[data-theme="dark"] .score-method-card{background:#152c2d;border-color:#2f5552}
+html[data-theme="dark"] .score-method-icon{background:#1b403c;color:#8be2cf}
+html[data-theme="dark"] .score-method-card>div:nth-child(2)>b{color:#e6f2f1}
+html[data-theme="dark"] .score-method-card p{color:#bfd0d4}
+html[data-theme="dark"] .weight-tags span{background:#18272f;border-color:#354b54;color:#bfd0d4}
+html[data-theme="dark"] .weight-tags b{color:#86e3ce}
+html[data-theme="dark"] .rank-number{color:#9fb4b9}
+html[data-theme="dark"] .gene-table-name{color:#e4edf0}
+html[data-theme="dark"] .score-bar-cell strong{color:#86e3ce}
+
+/* ---------- Communities ---------- */
+html[data-theme="dark"] .community-card h3{color:var(--text)}
+html[data-theme="dark"] .community-stats{color:#a5b9be;border-color:#2c3e47}
+html[data-theme="dark"] .community-stats b{color:#e4edf0}
+html[data-theme="dark"] .community-orb{background:#163a36;color:#8be2cf}
+html[data-theme="dark"] .orb-1{background:#2a2540;color:#d2c6ff}
+html[data-theme="dark"] .orb-2{background:#1b2e40;color:#a8d0f0}
+html[data-theme="dark"] .orb-3{background:#3a3020;color:#f0bd7c}
+html[data-theme="dark"] .orb-4{background:#3a2530;color:#f0b0c4}
+html[data-theme="dark"] .gene-cloud a{background:#15242c;border-color:#344954;color:#c8d8dc}
+html[data-theme="dark"] .gene-cloud a:hover{border-color:#5ea596;color:#a5efe1}
+html[data-theme="dark"] .community-enrichment{background:#15242c}
+html[data-theme="dark"] .community-enrichment b{color:#d8e6e8}
+html[data-theme="dark"] .community-enrichment small{color:#a5b9be}
+
+/* ---------- Enrichment ---------- */
+html[data-theme="dark"] .enrichment-summary{background:#173138;color:#bfd0d4}
+html[data-theme="dark"] .enrichment-summary svg{color:#78d7c2}
+html[data-theme="dark"] .enrichment-summary b{color:#86e3ce}
+html[data-theme="dark"] .term-cell b{color:#e4edf0}
+html[data-theme="dark"] .term-cell small{color:#9fb4b9}
+html[data-theme="dark"] .pvalue{color:#a5b9be}
+html[data-theme="dark"] .pvalue-significant{color:#7fe0ca}
+html[data-theme="dark"] .overlap-genes{color:#b6c9cd}
+
+/* ---------- Disease evidence ---------- */
+html[data-theme="dark"] .evidence-banner{background:#173138;border-color:#36545a;color:#d5e8e4}
+html[data-theme="dark"] .evidence-banner b{color:#e6f2f1}
+html[data-theme="dark"] .evidence-banner p{color:#bfd0d4}
+html[data-theme="dark"] .evidence-banner>svg{color:#78d7c2}
+html[data-theme="dark"] .evidence-empty{background:#15242c;border-color:#344954}
+html[data-theme="dark"] .evidence-empty h3{color:var(--text)}
+html[data-theme="dark"] .evidence-empty p{color:#bfd0d4}
+
+/* ---------- Gene comparison ---------- */
+html[data-theme="dark"] .comparison-suggestions button{background:#16252d;border-color:#344954;color:#c8d8dc}
+html[data-theme="dark"] .comparison-suggestions button:hover{border-color:#5ea596;color:#a5efe1}
+html[data-theme="dark"] .compare-gene-heading b{color:#e4edf0}
+html[data-theme="dark"] .compare-gene-heading small{color:#a5b9be}
+html[data-theme="dark"] .compare-big-score{color:#7fe0ca;border-color:#2c3e47}
+html[data-theme="dark"] .compare-big-score small{color:#9fb4b9}
+html[data-theme="dark"] .compare-metric-row{color:#a5b9be;border-color:#2c3e47}
+html[data-theme="dark"] .compare-metric-row b{color:#e4edf0}
+
+/* ---------- History & reports ---------- */
+html[data-theme="dark"] .history-title b{color:#e4edf0}
+html[data-theme="dark"] .history-title small{color:#a5b9be}
+html[data-theme="dark"] .history-settings{color:#b6c9cd}
+html[data-theme="dark"] .table-action{background:#16252d;border-color:#344954;color:#8be2cf}
+html[data-theme="dark"] .table-action:hover{background:#1a3632;border-color:#2f7668}
+
+/* ---------- Settings & methods ---------- */
+html[data-theme="dark"] .service-row{border-color:#2c3e47}
+html[data-theme="dark"] .service-row b{color:#e4edf0}
+html[data-theme="dark"] .service-row small{color:#b5c7cb}
+html[data-theme="dark"] .method-weight-list span{color:#c8d8dc}
+html[data-theme="dark"] .method-weight-list>b,html[data-theme="dark"] .method-weight-list>div>b{color:#86e3ce}
+html[data-theme="dark"] .method-weight-list i{background:#263a43}
+html[data-theme="dark"] .method-weight-list i b{background:#57c9ae}
+html[data-theme="dark"] .scoring-callout{background:#15242c;color:#b9c9ce;border:1px solid #344954}
+html[data-theme="dark"] .scoring-callout svg{color:#78d7c2}
+html[data-theme="dark"] .retention-panel{background:#15242c;border-color:#344954;color:#8adac8}
+html[data-theme="dark"] .retention-panel b{color:#e4edf0}
+html[data-theme="dark"] .retention-panel p{color:#bfd0d4}
+html[data-theme="dark"] .retention-panel code{background:#111c23;border-color:#344954;color:#a8e7d7}
+
+/* ---------- Gene intersection ---------- */
+html[data-theme="dark"] .gene-set-badge{color:#e8f2f0;border:1px solid #344954}
+html[data-theme="dark"] .gene-set-actions{color:#b4c7cc}
+html[data-theme="dark"] .gene-set-metrics .stat-card strong{color:#f0f7f7}
+
+/* ---------- Research data ---------- */
+html[data-theme="dark"] .research-result-card p{color:#bfd0d4}
+html[data-theme="dark"] .research-disclaimer{border:1px solid #344954}
