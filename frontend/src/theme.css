@@ -45,7 +45,7 @@
 .landing-security article p{font-size:14px}
 .study th,.study td{font-size:14px}
 
-html[data-theme="dark"]{color-scheme:dark;--shell-bg:#111b22;--surface:#18252d;--surface-raised:#1d2c35;--text:#e4edf0;--text-muted:#a5b6bc;--border:#30414a;--accent:#50c4ad}
+html[data-theme="dark"]{color-scheme:dark;--shell-bg:#111b22;--surface:#18252d;--surface-raised:#1d2c35;--text:#e4edf0;--text-muted:#a5b6bc;--border:#30414a;--accent:#50c4ad;--heat-rgb:80,196,173}
 html[data-theme="dark"] body{background:var(--shell-bg);color:var(--text)}
 html[data-theme="dark"] .app-shell,html[data-theme="dark"] .main-column,html[data-theme="dark"] .page-content{background:var(--shell-bg);color:var(--text)}
 html[data-theme="dark"] .sidebar{background:#15232b;color:#c0cdd1;border-color:#2b3c44}
@@ -241,3 +241,39 @@ html[data-theme="dark"] .cy-wrap canvas{filter:saturate(1.12) contrast(1.06)}
 html[data-theme="dark"] .network-legend{background:rgba(21,35,43,.92);border-color:#30414a;color:#b7c9c6}
 html[data-theme="dark"] .node-inspector{background:rgba(24,37,45,.96);border-color:#30414a}
 html[data-theme="dark"] .network-stats-row{background:#18252d;border-color:#30414a}
+
+/* Research data page, charts and embedded structure viewer */
+html[data-theme="dark"] .research-source-line{color:#b4c7cc}
+html[data-theme="dark"] .research-expected code{background:#152c2f;border-color:#2f5552;color:#a8e7d7}
+html[data-theme="dark"] .research-disclaimer svg{color:#8adac8}
+html[data-theme="dark"] .research-plot-wrap{background:#121f27;border-color:#33474f}
+html[data-theme="dark"] .research-plot text{fill:#b6c9cd}
+html[data-theme="dark"] .plot-axis{stroke:#546c76}
+html[data-theme="dark"] .plot-guide{stroke:#3a525b}
+html[data-theme="dark"] .plot-point{stroke:#121f27;stroke-width:1;opacity:.92}
+html[data-theme="dark"] .plot-up{fill:#f2857d}
+html[data-theme="dark"] .plot-down{fill:#7eb8f0}
+html[data-theme="dark"] .plot-neutral{fill:#9ab3ab}
+html[data-theme="dark"] .trajectory-line{stroke:#6ad6bd;stroke-width:2.2}
+html[data-theme="dark"] .drug-gene-select label{background:#16252d;border-color:#344954;color:#c8d8db}
+html[data-theme="dark"] .drug-gene-select label:hover{border-color:#5ea596;color:#a5efe1}
+html[data-theme="dark"] .drug-gene-select input{accent-color:#5bc7ad}
+html[data-theme="dark"] .docking-matrix td{color:#edf7f5}
+html[data-theme="dark"] .review-controls{background:#15242c;border:1px solid #344954;color:var(--text)}
+html[data-theme="dark"] .review-controls label{color:#c6d7db}
+html[data-theme="dark"] .review-controls input[type=range]{accent-color:#67d2bb}
+html[data-theme="dark"] .standalone{background:var(--shell-bg);color:var(--text);box-shadow:none}
+html[data-theme="dark"] .standalone a{color:#8adac8}
+html[data-theme="dark"] .standalone h3{color:var(--text)}
+html[data-theme="dark"] .mol-review p{color:#bfd0d4}
+html[data-theme="dark"] .mol-review input:not([type=checkbox]):not([type=range]):not([type=file]),html[data-theme="dark"] .mol-review select{background:#111c23;border-color:#40525b;color:var(--text)}
+html[data-theme="dark"] .mol-review button,html[data-theme="dark"] .review-controls select{background:#20323a;border-color:#40535b;color:#d7e3e5}
+html[data-theme="dark"] .mol-review button:hover{background:#163832;border-color:#2f7668;color:#a5efe1}
+html[data-theme="dark"] .structure-fetch-card{background:#15242c;border-color:#344954}
+html[data-theme="dark"] .structure-fetch-card b{color:#e6f1f2}
+html[data-theme="dark"] .structure-fetch-card small{color:#b0c4c9}
+html[data-theme="dark"] .structure-fetch-card .review-controls{padding:0;background:transparent;border:0}
+html[data-theme="dark"] .alert-error{background:#3a2326;border-color:#6e4346;color:#f2c6c3}
+html[data-theme="dark"] .alert-error svg{color:#f29b92}
+html[data-theme="dark"] .alert-warn{background:#382f1f;border-color:#6b5734;color:#f2d9a8}
+html[data-theme="dark"] .alert-warn svg{color:#f0c67c}
