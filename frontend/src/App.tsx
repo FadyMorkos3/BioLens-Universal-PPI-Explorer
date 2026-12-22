@@ -40,7 +40,7 @@ function Shell() {
   return <div className="app-shell">
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
       <div className="brand"><div className="brand-mark"><Dna size={21}/></div><div><strong>Bio<span>Lens</span></strong><small>COMPUTATIONAL DISCOVERY STUDIO</small></div><button className="icon-btn mobile-close" onClick={close} aria-label="Close menu"><X size={18}/></button></div>
-      <Link className="workspace-switch" to="/structures">3D structure viewer</Link><Link className="workspace-switch" to="/#als">ALS case study <ArrowRight size={14}/></Link>
+      <Link className="workspace-switch" to="/structures">3D structure viewer</Link>
       <div className="nav-label">DISCOVERY PIPELINE</div>
       <nav className="main-nav">
         <NavLink to="/workspace" end onClick={close}><LayoutDashboard size={17}/> Dashboard <span className="nav-key">01</span></NavLink>
@@ -132,19 +132,6 @@ export default function App() {
     <Route path="*" element={<Dashboard/>}/></Route></Routes></AppContext.Provider>
 }
 
-function StudyDemo(){
-  const [cut,setCut]=useState(-8)
-  const data=[{name:'Trifluoperazine',scores:[-9.2,-8.2,-8.9]},{name:'Celecoxib',scores:[-8.6,-8,-8]}]
-  return <section className="landing-section study" id="als">
-    <div className="landing-section-head"><span>INTERACTIVE CASE STUDY / ALS</span><h2>Compare docking scores across targets</h2>
-    <p>Selected results from the <a href="https://github.com/shahdhossam000/als-bbb-drug-repurposing">ALS study by Shahd Hossam</a>. Adjust the cutoff to see how many targets each compound retains.</p></div>
-    <label>Vina score ≤ {cut.toFixed(1)} kcal/mol <input type="range" min="-10" max="-7" step=".1" value={cut} onChange={e=>setCut(Number(e.target.value))}/></label>
-    <div style={{overflowX:'auto'}}><table><thead><tr>{['Compound','AKT1','BCL2','TNF','Passing'].map(x=><th key={x}>{x}</th>)}</tr></thead>
-    <tbody>{data.map(d=><tr key={d.name}><th>{d.name}</th>{d.scores.map((v,i)=><td key={i} className={v<=cut?'pass':''}>{v.toFixed(1)} {v<=cut?'✓':''}</td>)}<td>{d.scores.filter(x=>x<=cut).length} / 3</td></tr>)}</tbody></table></div>
-    <p>Published computational estimates for three of five hubs. These scores do not establish binding or clinical benefit. No docking runs in this demo.</p>
-  </section>
-}
-
 function PublicHome({onLaunch,theme,onToggleTheme}:{onLaunch:()=>void;theme:Theme;onToggleTheme:()=>void}) {
   const stages = [
     ['01','Dual-list gene intersection','Intersect two condition gene lists and inspect shared candidates and enrichment.'],
@@ -158,14 +145,14 @@ function PublicHome({onLaunch,theme,onToggleTheme}:{onLaunch:()=>void;theme:Them
   useEffect(()=>{if(section) document.getElementById(section.slice(1))?.scrollIntoView()},[section])
   return <main className="biolens-landing">
     <header className="landing-nav"><a className="landing-brand" href="/"><span className="landing-mark"><Dna size={21}/></span><span className="landing-wordmark"><strong>Bio<span>Lens</span></strong><small>COMPUTATIONAL DISCOVERY STUDIO</small></span></a><nav><a href="#pipeline">Pipeline</a><a href="#domains">Therapeutic domains</a><a href="#security">Security</a><Link to="/structures">3D viewer</Link></nav><div className="landing-nav-actions"><ThemeToggle theme={theme} onToggle={onToggleTheme}/><button className="landing-cta" onClick={onLaunch}>Launch workbench <ArrowRight size={15}/></button></div></header>
-    <section className="landing-hero"><div className="landing-orbit landing-orbit-one"/><div className="landing-orbit landing-orbit-two"/><div className="landing-eyebrow"><span/> BioLens Studio <i>·</i> Research workbench <i>·</i> Evidence-aware</div><h1>Map protein networks.<br/><em>Explore drug candidates.</em></h1><p>Compare gene lists, rank hubs in STRING networks and review drug evidence alongside your expression and docking results.</p><div className="landing-actions"><button className="landing-cta landing-cta-large" onClick={onLaunch}>Launch research workbench <ArrowRight size={17}/></button><a className="landing-secondary" href="#als">Try interactive ALS demo <ArrowRight size={15}/></a></div><svg className="helix" viewBox="0 0 400 400" aria-hidden="true">
+    <section className="landing-hero"><div className="landing-orbit landing-orbit-one"/><div className="landing-orbit landing-orbit-two"/><div className="landing-eyebrow"><span/> BioLens Studio <i>·</i> Research workbench <i>·</i> Evidence-aware</div><h1>Map protein networks.<br/><em>Explore drug candidates.</em></h1><p>Compare gene lists, rank hubs in STRING networks and review drug evidence alongside your expression and docking results.</p>    <div className="landing-actions"><button className="landing-cta landing-cta-large" onClick={onLaunch}>Launch research workbench <ArrowRight size={17}/></button><Link className="landing-secondary" to="/structures">Open structure viewer <ArrowRight size={15}/></Link></div><svg className="helix" viewBox="0 0 400 400" aria-hidden="true">
     {[110,154,188].map(r=><circle key={r} cx="200" cy="200" r={r} fill="none" stroke="#75dae340" strokeDasharray={r===154?'2 7':'none'}/>)}
     <g transform="rotate(32 200 200)">{Array.from({length:49},(_,i)=>{
       const y=32+i*7,x=Math.sin(i*Math.PI/16)*65,z=Math.cos(i*Math.PI/16)
       return <g key={i}><line x1={200-x} x2={200+x} y1={y} y2={y} stroke="#77d4ff" opacity=".35"/><circle cx={200-x} cy={y} r={4+2*z} fill="#50efcf"/><circle cx={200+x} cy={y} r={4-2*z} fill="#999aff"/></g>
     })}</g></svg></section>
-    <StudyDemo/><section className="landing-section" id="pipeline"><div className="landing-section-head"><span>UNIFIED DISCOVERY PIPELINE</span><h2>Six connected research stages</h2><p>Follow a clear path from gene lists to an evidence-linked scientific report.</p></div><div className="landing-stage-grid">{stages.map(([number,title,description])=><button key={number} className="landing-stage" onClick={onLaunch}><span className="stage-number">STAGE {number}</span><h3>{title}</h3><p>{description}</p><span className="stage-open">Open workbench <ArrowRight size={14}/></span></button>)}</div></section>
-    <section className="landing-section landing-domain-section" id="domains"><div className="landing-section-head"><span>REFERENCE BENCHMARK</span><h2>ALS & Neuroinflammation</h2><p>The repository study is the reference case for the workflow. Demo figures and reported values must remain labelled as study results.</p></div><div className="landing-benchmark"><div><b>124</b><span>shared genes</span></div><div><b>111</b><span>STRING network proteins</span></div><div><b>5</b><span>reported hub genes</span></div><div><b>7 / 10</b><span>BBB-positive candidates</span></div><button className="landing-cta" onClick={onLaunch}>Open workbench <ArrowRight size={15}/></button></div></section>
+    <section className="landing-section" id="pipeline"><div className="landing-section-head"><span>UNIFIED DISCOVERY PIPELINE</span><h2>Six connected research stages</h2><p>Follow a clear path from gene lists to an evidence-linked scientific report.</p></div><div className="landing-stage-grid">{stages.map(([number,title,description])=><button key={number} className="landing-stage" onClick={onLaunch}><span className="stage-number">STAGE {number}</span><h3>{title}</h3><p>{description}</p><span className="stage-open">Open workbench <ArrowRight size={14}/></span></button>)}</div></section>
+    <section className="landing-section landing-domain-section" id="domains"><div className="landing-section-head"><span>STRUCTURE WORKSPACE</span><h2>From identifier to molecule</h2><p>Fetch a receptor and ligand, then inspect both structures in the same 3D workspace.</p></div><div className="landing-benchmark"><div><b>RCSB</b><span>PDB receptor data</span></div><div><b>PubChem</b><span>3D ligand data</span></div><div><b>3Dmol.js</b><span>Interactive visualization</span></div><div><b>Local upload</b><span>PDB, PDBQT, SDF, MOL</span></div><Link className="landing-cta" to="/structures">Open structure viewer <ArrowRight size={15}/></Link></div></section>
     <section className="landing-section landing-security" id="security"><div><span>PRIVACY & DATA HANDLING</span><h2>Where your data goes</h2></div><div>{[['Workspace storage','The app sends analysis inputs to its server and may store them in the workspace database.'],['External databases','Queries can include gene identifiers and disease names when you use connected research services.'],['Before uploading','Remove personal identifiers from cohort tables and check your data sharing permissions.']].map(([title,body])=><article key={title}><ShieldCheck size={20}/><strong>{title}</strong><p>{body}</p></article>)}</div></section>
     <footer className="landing-footer"><a className="landing-brand landing-brand-footer" href="/"><span className="landing-mark"><Dna size={21}/></span><span className="landing-wordmark"><strong>Bio<span>Lens</span></strong><small>COMPUTATIONAL DISCOVERY STUDIO</small></span></a><span>Research and education</span></footer>
   </main>
