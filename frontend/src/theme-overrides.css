@@ -137,11 +137,11 @@
 .app-shell .source-tags .pill{font-size:11px}
 .app-shell .mono{font-size:12px}
 /* Give wider inspector and controls room for the larger text */
-.app-shell .network-layout{grid-template-columns:minmax(0,1fr) 260px}
+@media(min-width:1121px){.app-shell .network-layout{grid-template-columns:minmax(0,1fr) 260px}}
 .app-shell .gene-set-card-heading{grid-template-columns:40px minmax(0,1fr)}
 .app-shell .nav-key{font-size:11px}
 .app-shell .compact-empty{font-size:13px}
-.app-shell .card{padding:23px}
+@media(min-width:601px){.app-shell .card{padding:23px}}
 
 /* ---------- Dark mode: shared primitives & empty states ---------- */
 html[data-theme="dark"] .auth-loading{background:var(--shell-bg);color:var(--text)}
