@@ -298,6 +298,40 @@ def get_analysis(analysis_id: str, user: dict[str, str] = Depends(auth.current_u
     return record
 
 
+def _format_profile_identifiers(profile: dict[str, Any]) -> dict[str, Any]:
+    def unique_text(value: Any) -> str:
+        if value is None:
+            return ""
+        if isinstance(value, list):
+            values = [str(item).strip() for item in value if str(item).strip()]
+            return ", ".join(dict.fromkeys(values))
+        if isinstance(value, dict):
+            values: list[str] = []
+            for nested in value.values():
+                text = unique_text(nested)
+                if text:
+                    values.extend(item.strip() for item in text.split(", ") if item.strip())
+            return ", ".join(dict.fromkeys(values))
+        return str(value).strip()
+
+    for hit in profile.get("hits", []):
+        if not isinstance(hit, dict):
+            continue
+        ensembl = hit.get("ensembl")
+        if isinstance(ensembl, dict):
+            ensembl["gene"] = unique_text(ensembl.get("gene"))
+        hit["entrezgene"] = unique_text(hit.get("entrezgene"))
+        uniprot = hit.get("uniprot")
+        if isinstance(uniprot, dict):
+            hit["uniprot"] = {
+                "Swiss_Prot": unique_text(uniprot.get("Swiss_Prot")),
+                "TrEMBL": unique_text(uniprot.get("TrEMBL")),
+            }
+        elif uniprot is not None:
+            hit["uniprot"] = {"Swiss_Prot": unique_text(uniprot), "TrEMBL": ""}
+    return profile
+
+
 @app.get("/api/analysis/{analysis_id}/gene/{symbol}")
 def gene_details(analysis_id: str, symbol: str, user: dict[str, str] = Depends(auth.current_user)) -> dict[str, Any]:
     record = database.get_analysis(analysis_id, user["id"])
@@ -313,6 +347,7 @@ def gene_details(analysis_id: str, symbol: str, user: dict[str, str] = Depends(a
         profile = providers.gene_profile(symbol, int(record["config"].get("taxon_id", 9606)))
     except requests.RequestException as exc:
         profile = {"warning": f"MyGene.info unavailable: {exc}", "hits": []}
+    profile = _format_profile_identifiers(profile)
     annotations = []
     if row and row.get("string_id"):
         try:

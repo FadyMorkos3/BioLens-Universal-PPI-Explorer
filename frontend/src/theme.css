@@ -218,3 +218,7 @@ html[data-theme="dark"] .landing-wordmark strong{color:#f3f8fb}
 html[data-theme="dark"] .landing-wordmark small{color:#a8bbc4}
 html[data-theme="dark"] .landing-mark{background:#203d40;border-color:#67d2bb66;color:#67d2bb}
 html[data-theme="dark"] .landing-footer .landing-wordmark strong{color:#f3f8fb}
+
+html[data-theme="dark"] .gene-profile-card .gene-id-list>div{background:#15242c;border-color:#344954}
+html[data-theme="dark"] .gene-profile-card .gene-id-list>div span{color:#adc1c2}
+html[data-theme="dark"] .gene-profile-card .gene-id-list>div b{color:#d5eae6}

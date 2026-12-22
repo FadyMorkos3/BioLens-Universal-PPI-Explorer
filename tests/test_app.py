@@ -165,6 +165,21 @@ def test_empty_gene_set_comparison_is_safe():
     assert data["jaccard_similarity"] == 0
 
 
+def test_gene_profile_identifier_values_are_normalized_for_the_ui():
+    profile = main._format_profile_identifiers({
+        "hits": [{
+            "entrezgene": [7124, "7124"],
+            "ensembl": {"gene": ["ENSG00000141510", "ENSG00000141510"]},
+            "uniprot": {"Swiss_Prot": ["P01375", "P01375"], "TrEMBL": "A0A000"},
+        }]
+    })
+    hit = profile["hits"][0]
+    assert hit["entrezgene"] == "7124"
+    assert hit["ensembl"]["gene"] == "ENSG00000141510"
+    assert hit["uniprot"]["Swiss_Prot"] == "P01375"
+    assert hit["uniprot"]["TrEMBL"] == "A0A000"
+
+
 def test_exact_maximal_clique_centrality_and_workload_limit():
     graph = nx.Graph([("A", "B"), ("B", "C"), ("C", "A"), ("A", "D")])
     values, metadata = maximal_clique_centrality(graph)
