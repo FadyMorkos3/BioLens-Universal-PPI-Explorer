@@ -22,7 +22,7 @@ def _matplotlib_cache_dir() -> Path:
         probe.unlink()
         return default
     except OSError:
-        # Serverless filesystems (e.g. Vercel) are read-only outside /tmp.
+        # Restricted application directories fall back to the system temporary directory.
         fallback = Path(tempfile.gettempdir()) / "biolens-matplotlib"
         fallback.mkdir(parents=True, exist_ok=True)
         return fallback

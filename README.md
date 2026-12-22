@@ -1,12 +1,33 @@
-# BioLens — Universal PPI Explorer
+# BioLens: Universal PPI Explorer
 
-**Live app:** https://biolens-nu.vercel.app
+BioLens is a research application for exploring protein-protein association networks and their supporting evidence. The platform combines a React and TypeScript interface, a FastAPI backend, NetworkX-based graph analysis, and session-scoped storage for analyses and imported research data.
 
-Research-oriented web application for evidence-aware protein interaction network analysis. The former Streamlit interface remains available as `app.py`; the primary platform is a React + TypeScript frontend backed by FastAPI and a reusable Python analysis engine. The notebook referenced in earlier project notes is not present in this workspace, so notebook preservation or visualization parity cannot be verified here.
+## Overview
 
-## Quick start (Windows PowerShell)
+The application enables researchers to:
 
-For a fresh clone, install Python 3.11+ and Node.js 22 with npm. From the project root, run the following once.
+- submit or upload gene lists and map identifiers to STRING proteins;
+- build functional or physical networks for a selected organism;
+- calculate network centrality measures, community structure, and a 0-100 network importance score;
+- compare two gene lists and review enrichment;
+- view disease-association evidence and gene profiles;
+- import external expression, drug-target, ADMET, docking, and molecular-dynamics results;
+- view molecular poses and export analysis reports and data.
+
+The former Streamlit interface remains available at `app.py`. The primary application is the React frontend with the FastAPI API.
+
+## Installation
+
+### Prerequisites
+
+- Python 3.11 or newer
+- Node.js 22 or newer with npm
+- Windows PowerShell for the provided launcher
+- Internet access for live biological data providers
+
+### Local setup
+
+Run these commands from the repository root:
 
 ```powershell
 py -m venv .venv
@@ -14,15 +35,17 @@ py -m venv .venv
 npm.cmd ci --prefix frontend
 ```
 
-For optional local docking, place the [Vina 1.2.7 Windows executable](https://github.com/forlilab/AutoDock-Vina/releases/tag/v1.2.7) at `.runtime/vina.exe`. The [delivery notes](DELIVERY.md) describe the CLI, test inputs and limitations. The 3D viewer works without the executable.
+Copy `.env.example` to `.env` and configure database settings when PostgreSQL is required. A local SQLite database is used by default.
 
-Start the website with the following command.
+Start the API and frontend together:
 
 ```powershell
 .\start.ps1
 ```
 
-Run `start.ps1` from this directory. It starts the API at `http://127.0.0.1:8000` and the web app at `http://127.0.0.1:5173` in background processes. Logs are written to `.runtime/`. To run the servers in visible terminals instead:
+Open `http://127.0.0.1:5173`. The API runs on `http://127.0.0.1:8000`, and logs are written to `.runtime/`.
+
+To run the servers in visible terminals:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
@@ -34,67 +57,89 @@ In a second terminal:
 node .\frontend\node_modules\vite\bin\vite.js --config .\frontend\vite.config.ts --host 127.0.0.1
 ```
 
-To rebuild the TypeScript frontend, use npm with Node.js:
+Optional local docking requires the [AutoDock Vina 1.2.7 Windows executable](https://github.com/forlilab/AutoDock-Vina/releases/tag/v1.2.7) at `.runtime/vina.exe`. The molecular viewer works without Vina.
 
-```powershell
-npm --prefix frontend run build
-```
+## Data sources
 
-## Features
+BioLens retrieves or accepts data from the following sources:
 
-- Any free-text condition and gene list; manual entry, paste, TXT/CSV upload, and optional Open Targets target suggestions with source-linked evidence and user selection.
-- STRING identifier preview, explicit per-input mapping statuses, alternative candidate selection, invalid input reporting, duplicate reporting, and seed retention for mapped proteins without edges.
-- Organism selection and custom NCBI taxon ID; functional or physical STRING network; configurable confidence threshold and optional interaction partner expansion.
-- Two-list gene comparison with case-insensitive de-duplication, shared and unique sets, per-list overlap percentages, Jaccard similarity, a Venn-style view, CSV export, and a one-click handoff of shared genes to STRING.
-- Owner-scoped import and display of differential expression tables, drug–target evidence, ADMET/BBB results, docking matrices, and molecular-dynamics metrics. Inputs are validated and retained with source metadata; the app labels imported results and does not claim to have computed them.
-- Degree, degree centrality, betweenness, confidence-weighted PageRank, average-rank consensus, greedy modularity communities, density, average degree, and connected components.
-- Closeness centrality and exact maximal-clique centrality (MCC) as separate hub measures. MCC enumeration is bounded to 120 nodes, 10,000 cliques, and 0.5 seconds; when it crosses a limit the score is marked unavailable and partial values are discarded.
-- Transparent Network Importance Score (0–100): min-max normalized degree centrality, betweenness, and PageRank at equal one-third weights. Disease association score remains a separate Open Targets evidence score and is never combined with network importance.
-- Interactive Cytoscape.js graph with node and edge inspection, protein search, confidence filter, community colors, and seed-versus-partner styling.
-- Gene profile from MyGene.info and STRING annotations; gene comparison; enrichment for the full submitted set and each community through g:Profiler or Enrichr; local analysis history in SQLite.
-- PDF report and CSV, JSON, GraphML, PNG, and ZIP exports.
-- Imported research tables are stored per analysis and anonymous browser session. Differential-expression imports accept gene, log2 fold change, and adjusted p-value columns; thresholds classify imported values for display but do not replace a statistical analysis.
-- No account or login is required. The API creates an anonymous researcher session in an HttpOnly/SameSite cookie and keeps each browser session's analyses separate.
-- Analysis updates, deletes, history, gene details, comparisons, and report downloads are scoped to the anonymous session cookie.
+- **STRING 12.5:** identifier mapping and functional or physical protein-association networks.
+- **Open Targets Platform:** disease and target-association evidence.
+- **g:Profiler:** gene enrichment, organism-aware annotations, and community-level enrichment.
+- **Enrichr:** alternative enrichment provider.
+- **MyGene.info:** gene annotations and profiles.
+- **DGIdb:** drug-target interaction searches.
+- **User imports:** differential expression, ADMET/BBB, docking, and molecular-dynamics tables.
+- **Local SQLite or Supabase/PostgreSQL:** saved analyses and session-scoped research data.
 
-## Architecture
+Provider responses are external evidence, not computed experimental results. Internet availability and provider changes can affect live output.
+
+## Usage
+
+1. Open the workbench and select **New analysis**.
+2. Enter a condition and one or more gene identifiers. Paste a list or upload a TXT/CSV file.
+3. Select the organism and review STRING mapping candidates.
+4. Choose functional or physical network mode, confidence threshold, and optional partner expansion.
+5. Run the analysis.
+6. Explore the network, rankings, communities, enrichment, disease evidence, gene profiles, and gene comparison views.
+7. Import research data or run the local docking helper when appropriate.
+8. Export the analysis as PDF, CSV, JSON, GraphML, PNG, or ZIP.
+
+No account or login is required. The API creates an anonymous browser session, and saved analyses are scoped to that session cookie. Clearing or expiring the cookie makes the associated saved work inaccessible.
+
+## Results summary
+
+The implemented analysis pipeline includes:
+
+- degree, degree centrality, closeness, betweenness, confidence-weighted PageRank, and maximal-clique centrality;
+- a Network Importance Score calculated from normalized degree centrality, betweenness, and PageRank at equal weight;
+- greedy modularity communities and graph-level statistics;
+- case-insensitive two-list gene comparison with overlap percentages and Jaccard similarity;
+- session-scoped imports and reports with source metadata;
+- PDF, CSV, JSON, GraphML, PNG, and ZIP exports.
+
+Automated backend tests cover session isolation, database migrations, graph metrics, gene-set comparison, research imports, and exports. The TypeScript frontend build has also been checked. Previous local delivery testing generated four poses for the 1IEP example, with the best local Vina score reported as -8.663 kcal/mol. These are software and docking-tool checks, not biological or clinical validation.
+
+The repository's previous verification details are in [DELIVERY.md](DELIVERY.md). Live provider access was not established in the automated checks. Provider availability and original notebook parity remain outside the verified scope.
+
+## Folder structure
 
 ```text
-frontend/  React, TypeScript, Vite, Cytoscape.js
-backend/   FastAPI routes, SQLite/PostgreSQL history, report/export service
-backend/services/providers.py  STRING, Open Targets, g:Profiler, Enrichr, MyGene.info clients
-backend/core/analyzer.py       Network construction, centrality, scoring, and communities
+BioLens-Universal-PPI-Explorer/
+├── backend/
+│   ├── core/                 # Database, authentication, graph analysis, reports, and imports
+│   ├── services/             # STRING, Open Targets, g:Profiler, Enrichr, and DGIdb clients
+│   ├── main.py               # FastAPI routes and application entry point
+│   └── schemas.py            # API request and response models
+├── frontend/
+│   ├── src/                  # React, TypeScript, API client, pages, styles, and 3D viewer
+│   ├── public/               # Static assets and local 3Dmol resources
+│   └── package.json          # Frontend dependencies and build scripts
+├── data/                     # Local SQLite database location
+├── explanation/              # Project paper, guide, and presentation sources/output
+├── supabase/
+│   ├── migrations/           # PostgreSQL schema migrations
+│   └── README.md             # Supabase setup notes
+├── tests/                    # Backend pytest suite
+├── app.py                    # Legacy Streamlit interface
+├── run_vina.py               # Optional local AutoDock Vina command-line helper
+├── start.ps1                 # Local Windows launcher
+├── requirements.txt          # Python dependencies
+├── pyproject.toml            # Python project metadata
+├── .env.example              # Server-side environment variable template
+├── DELIVERY.md               # Delivery, verification, and limitations record
+└── README.md
 ```
 
-When `DATABASE_URL` is set, the API uses PostgreSQL through psycopg; otherwise it uses the local SQLite database at `data/ppi_history.sqlite3`. For a hosted deployment, set `DATABASE_URL` to the Supabase PostgreSQL connection string as a server-side API environment variable, not a `VITE_` frontend variable. Use Supabase's pooler connection for serverless deployments and set `PPI_COOKIE_SECURE=1` when serving over HTTPS. Vercel's FastAPI entrypoint is configured as `backend.main:app` in `pyproject.toml`. Tables are initialized by the API on startup.
+## Testing
 
-Each browser receives its own anonymous identity and session. Analyses are scoped to that session, not shared across all visitors. Clearing or expiring the session cookie makes that session's saved work inaccessible. Existing SQLite data is not automatically copied to Supabase. API results and run parameters are cached where appropriate; external calls are made on the server. The app needs internet access for the biological databases. Provider failures are reported without discarding network results where possible.
-
-## Deploy on Vercel
-
-The repository deploys as a single Vercel project: the build compiles the Vite frontend, and FastAPI serves both the API and the built frontend from the same origin.
-
-1. In the Vercel dashboard choose **Add New → Project** and import `FadyMorkos3/BioLens-Universal-PPI-Explorer`.
-2. Keep **Root Directory** at the repository root (`./`). Do not set it to `frontend/`; that directory is only the frontend source and has no API. No Framework Preset or Build Command override is needed — Vercel reads the FastAPI entrypoint and build script from `pyproject.toml`.
-3. Add the server-side environment variable `DATABASE_URL` (Production and Preview) with the Supabase PostgreSQL pooler connection string, for example `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require`. Run `supabase/migrations/20261221000000_init_biolens_schema.sql` in the Supabase SQL editor first, or let the API create tables on startup.
-4. Deploy, then verify `https://<your-domain>/api/health` returns `{"status":"ok",...}` and open the root URL.
-
-Notes:
-
-- `PPI_COOKIE_SECURE` is enabled automatically when `VERCEL` is set; keep it `1` on any HTTPS host.
-- Without `DATABASE_URL`, the API falls back to SQLite in the OS temp directory (`/tmp` on Vercel) so the app still boots, but analyses, sessions, and imported tables will not persist reliably across cold starts or function instances.
-- Vercel Functions have a read-only filesystem outside `/tmp`; the matplotlib cache and SQLite fallback automatically use the OS temp directory there.
-- Pushing to `main` redeploys production automatically once the GitHub repository is connected.
-
-## Tests
-
-The backend test suite uses a temporary SQLite database and does not modify the saved workspace history:
+Run the backend test suite:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Build the frontend with:
+Build the frontend:
 
 ```powershell
 npm --prefix frontend run build
@@ -102,8 +147,6 @@ npm --prefix frontend run build
 
 ## Scientific interpretation
 
-STRING's functional network contains functional associations and can include indirect support such as text mining or coexpression. Its physical option asks for physical protein interactions. Component evidence scores are shown separately where returned. Open Targets scores summarize target–disease association evidence; they are not probabilities or proof of causation. g:Profiler and Enrichr use different libraries and correction procedures, so provider, sources, run time, and available data version are stored with each analysis. The application is for research and education, not clinical decisions.
+STRING's functional network can include indirect associations such as text mining or coexpression. The physical network mode requests physical interaction records. Open Targets scores summarize target-disease association evidence; they are not probabilities or proof of causation. Enrichment depends on provider libraries and correction methods.
 
-## Design reference
-
-The supplied master prompt contains a placeholder instead of a Figma design URL, and Figma is not connected in this workspace. The platform UI is implemented with responsive design tokens, but it cannot be verified pixel-for-pixel against a missing Figma file. The user previously shared a Figma URL for a rotating business card; that design is unrelated to this bioinformatics platform, so it was not treated as the reference.
+Network rankings describe the selected graph and may change with identifier mapping, organism, confidence threshold, or partner expansion. Results support research and education only and must not be interpreted as clinical decisions or experimentally validated findings.

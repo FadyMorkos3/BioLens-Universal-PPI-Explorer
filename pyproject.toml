@@ -14,8 +14,3 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
 ]
 
-[tool.vercel]
-entrypoint = "backend.main:app"
-
-[tool.vercel.scripts]
-build = "cd frontend && npm ci --include=dev && npm run build"

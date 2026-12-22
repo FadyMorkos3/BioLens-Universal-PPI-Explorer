@@ -156,7 +156,7 @@
     // },
 
     // Store analytical data in S3 for running ETL jobs over Iceberg Catalog
-    // This feature is only available on the hosted platform.
+    // This feature is only available in the managed service.
     "analytics": {
       "enabled": false,
       "max_namespaces": 5,
@@ -271,7 +271,7 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // Use a production-ready SMTP server
+      // Configure an SMTP server for email delivery
       // "smtp": {
       //   "enabled": true,
       //   "host": "smtp.sendgrid.net",
