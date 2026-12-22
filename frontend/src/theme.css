@@ -188,12 +188,18 @@ html[data-theme="dark"] .step-badge i{background:#4f8f84}
 html[data-theme="dark"] .card-kicker h2,html[data-theme="dark"] .form-row-heading h3{color:var(--text)}
 html[data-theme="dark"] .card-kicker p,html[data-theme="dark"] .form-row-heading p,html[data-theme="dark"] .discovery-title small,html[data-theme="dark"] .suggestion-head small,html[data-theme="dark"] .micro-note,html[data-theme="dark"] .source-description,html[data-theme="dark"] .science-note small,html[data-theme="dark"] .toggle-row small,html[data-theme="dark"] .range-hints{color:var(--text-muted)}
 html[data-theme="dark"] .discovery-panel,html[data-theme="dark"] .mapping-review,html[data-theme="dark"] .suggestion-list{background:#15242c;border-color:#344954}
+html[data-theme="dark"] .discovery-panel select,html[data-theme="dark"] .partner-control input{background:#111c23;border-color:#40525b;color:var(--text);box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+html[data-theme="dark"] .discovery-panel select:hover,html[data-theme="dark"] .partner-control input:hover{border-color:#5ea596;background:#132126}
+html[data-theme="dark"] .discovery-panel select:focus,html[data-theme="dark"] .discovery-panel select:focus-visible,html[data-theme="dark"] .partner-control input:focus,html[data-theme="dark"] .partner-control input:focus-visible{border-color:#60c0ab;box-shadow:0 0 0 4px rgba(80,196,173,.14);outline:none;background:#132126}
 html[data-theme="dark"] .mapping-review-head{background:#182a32;color:#9fb3b8}
-html[data-theme="dark"] .mapping-review-row,html[data-theme="dark"] .suggestion-row{border-color:#31424b;color:var(--text)}
+html[data-theme="dark"] .mapping-review-row,html[data-theme="dark"] .suggestion-row{border-color:#31424b;color:var(--text);background:transparent}
 html[data-theme="dark"] .suggestion-row:hover{background:#193039}
 html[data-theme="dark"] .suggestion-symbol{color:#dcebea}
 html[data-theme="dark"] .suggestion-source{color:#9fb2b7}
 html[data-theme="dark"] .suggestion-score small{color:#9bc8bc}
+html[data-theme="dark"] .muted-copy{color:#a8b9be}
+html[data-theme="dark"] .discovery-title .icon-btn:hover{background:rgba(80,196,173,.12);color:#d7ece8}
+html[data-theme="dark"] .suggestion-row input{accent-color:#5bc7ad}
 html[data-theme="dark"] .library-chips button,html[data-theme="dark"] .segmented{background:#16252d;border-color:#3a4b54;color:#b7c7cc}
 html[data-theme="dark"] .library-chips button:hover{border-color:#5ea596;color:#a5efe1}
 html[data-theme="dark"] .library-chips button.chip-selected,html[data-theme="dark"] .segmented button.selected{background:#163832;border-color:#2f7668;color:#a5efe1}
