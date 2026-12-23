@@ -1,0 +1,73 @@
+/* Presentation mode uses the workspace's legacy colour tokens as well as
+   the shared surface tokens. Keep both sets consistent in dark mode. */
+html[data-theme="dark"] .demo-shell {
+  --ink: #edf4f7;
+  --muted: #b8cbd1;
+  --paper: #1b2a33;
+  --bg: #111b22;
+  --line: #3b505b;
+  --teal: #79dfca;
+  --teal-dark: #a5efdf;
+  --teal-light: #193b36;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .demo-shell :is(.demo-stage-card, .demo-nav, .demo-notes, .demo-visual, .card-lite) {
+  background: #1b2a33;
+  border-color: #3b505b;
+  color: #edf4f7;
+}
+html[data-theme="dark"] .demo-shell :is(.demo-two-col, .demo-visual) :is(p, li),
+html[data-theme="dark"] .demo-shell :is(.demo-stage-sub, .demo-caption, .demo-bullets, .demo-note p) {
+  color: #c5d5da;
+}
+html[data-theme="dark"] .demo-shell :is(h1, h2, h3, .demo-title-row strong, .demo-kpis b) {
+  color: #edf4f7;
+}
+html[data-theme="dark"] .demo-shell :is(.demo-stage-item, .demo-arch-node, .demo-arch-step, .demo-note, .demo-kpis > div) {
+  background: #17252e;
+  border-color: #3b505b;
+  color: #e4eef2;
+}
+html[data-theme="dark"] .demo-shell :is(.demo-stage-item.active, .demo-arch-node.active) {
+  background: #20443e;
+  border-color: #64bba7;
+  color: #b9f6e6;
+}
+html[data-theme="dark"] .demo-shell :is(.demo-stage-item small, .demo-kpis span, .demo-counter, .demo-safe-note) {
+  color: #b8cbd1;
+}
+html[data-theme="dark"] .demo-shell :is(.demo-badge, .demo-small, .demo-chip, .demo-note span, .demo-stage-item span, .eyebrow) {
+  color: #a1ecdc;
+}
+html[data-theme="dark"] .demo-shell :is(.venn-a, .venn-ab, .venn-b) {
+  color: #edf4f7;
+  border-color: #506473;
+}
+html[data-theme="dark"] .demo-shell .venn-a { background: #203644; }
+html[data-theme="dark"] .demo-shell .venn-ab { background: #20443e; }
+html[data-theme="dark"] .demo-shell .venn-b { background: #322b48; }
+html[data-theme="dark"] .demo-shell :is(.button-ghost, .button-secondary, .theme-toggle, .landing-return) {
+  background: #22343e;
+  border-color: #506473;
+  color: #e3f0f3;
+}
+html[data-theme="dark"] .demo-shell :is(.button-ghost, .button-secondary, .theme-toggle, .landing-return):hover {
+  background: #2d484c;
+  border-color: #78cbb7;
+  color: #f0fffb;
+}
+html[data-theme="dark"] .demo-shell .button-primary {
+  background: #79dfca;
+  border-color: #79dfca;
+  color: #102c28;
+}
+html[data-theme="dark"] .demo-shell .button-primary:hover { background: #a5efdf; }
+html[data-theme="dark"] .demo-shell .button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+html[data-theme="dark"] .demo-shell :is(button, a):focus-visible {
+  outline: 2px solid #a5efdf;
+  outline-offset: 3px;
+}

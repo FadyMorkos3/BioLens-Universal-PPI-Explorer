@@ -5,6 +5,7 @@ import App from './App'
 import './styles.css'
 import './theme.css'
 import './theme-overrides.css'
+import './demo-contrast.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>,
