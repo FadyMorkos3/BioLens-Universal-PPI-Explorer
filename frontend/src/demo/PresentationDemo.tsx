@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronLeft, Database, ExternalLink, FlaskConical, Maximize2, Minimize2, PlayCircle, RotateCcw, X } from 'lucide-react'
 import { DEMO_ANALYSIS, DEMO_GENE_SET_LEFT, DEMO_GENE_SET_RIGHT, DEMO_GENE_SET_RESULT, DEMO_STAGES } from './demoData'
-import { useApp } from '../App'
+import { ThemeToggle, useApp } from '../App'
 
 type ArchKey = 'researcher'|'frontend'|'backend'|'networkx'|'db'|'external'
 const ARCH: Record<ArchKey,{title:string;text:string}> = {
@@ -26,7 +26,7 @@ export function DemoLandingCard(){
 }
 
 export function PresentationDemo(){
-  const nav=useNavigate(); useLocation(); const {setActiveId}=useApp()
+  const nav=useNavigate(); useLocation(); const {setActiveId,theme,toggleTheme}=useApp()
   const {index,setIndex,notesOpen,setNotesOpen,reset}=useDemoState()
   const [arch,setArch]=useState<ArchKey>('frontend')
   const [fullscreen,setFullscreen]=useState(false)
@@ -67,6 +67,7 @@ export function PresentationDemo(){
         <button className="button button-ghost" onClick={reset}><RotateCcw size={15}/> Reset Demo</button>
         <button className="button button-ghost" onClick={toggleFs}>{fullscreen?<Minimize2 size={15}/>:<Maximize2 size={15}/>} {fullscreen?'Exit fullscreen':'Fullscreen'}</button>
         <button className="button button-secondary" onClick={exitDemo}><X size={15}/> Exit Demo</button>
+        <ThemeToggle theme={theme} onToggle={toggleTheme}/>
       </div>
     </div>
     <div className="demo-progress"><span style={{width:`${progress}%`}}/></div>

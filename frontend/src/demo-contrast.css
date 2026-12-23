@@ -71,3 +71,60 @@ html[data-theme="dark"] .demo-shell :is(button, a):focus-visible {
   outline: 2px solid #a5efdf;
   outline-offset: 3px;
 }
+
+/* Tables in the standalone demo do not inherit workspace table sizing. */
+.demo-shell .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.demo-shell .data-table :is(th, td) {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.demo-shell .data-table th {
+  font-size: 13px;
+  letter-spacing: .02em;
+}
+.demo-shell .demo-visual {
+  min-width: 0;
+  overflow-x: auto;
+}
+html[data-theme="dark"] .demo-shell .data-table th {
+  background: #263a45;
+  color: #edf4f7;
+  border-bottom: 1px solid #506473;
+}
+html[data-theme="dark"] .demo-shell .data-table td {
+  background: #1b2a33;
+  color: #dce8ed;
+  border-bottom: 1px solid #3b505b;
+}
+
+@media (max-width: 800px) {
+  .demo-shell .demo-layout { grid-template-columns: minmax(0, 1fr); }
+  .demo-shell :is(.demo-nav, .demo-main, .demo-stage-card, .demo-two-col > *, .demo-notes) {
+    min-width: 0;
+  }
+  .demo-shell .demo-topbar-left { min-width: 0; }
+  .demo-shell .demo-stage-head h1 { overflow-wrap: anywhere; }
+  .demo-shell .demo-topbar { position: static; }
+  .demo-shell .demo-nav { padding: 12px; }
+  .demo-shell .demo-stage-list {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    max-height: none;
+    padding: 2px 2px 8px;
+    scroll-snap-type: x proximity;
+  }
+  .demo-shell .demo-stage-item {
+    flex: 0 0 200px;
+    scroll-snap-align: start;
+  }
+  .demo-shell .demo-safe-note { margin-top: 6px; }
+  .demo-shell .demo-stage-card { padding: 15px; }
+}

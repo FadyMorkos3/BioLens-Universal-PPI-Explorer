@@ -25,7 +25,7 @@ const appPages = [
   { label: 'Research data', slug: 'research-data', icon: FileDown },
 ]
 
-function ThemeToggle({theme,onToggle}:{theme:Theme;onToggle:()=>void}) {
+export function ThemeToggle({theme,onToggle}:{theme:Theme;onToggle:()=>void}) {
   const Icon=theme==='dark'?Sun:Moon
   const nextTheme=theme==='dark'?'light':'dark'
   const label=nextTheme==='light'?'Light Mode':'Dark Mode'
@@ -127,7 +127,7 @@ export default function App() {
   const context = useMemo(() => ({activeId,setActiveId,theme,toggleTheme}),[activeId,setActiveId,theme,toggleTheme])
   if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your workspace...</div>
   if (sessionError) return <div className="auth-loading"><div className="alert alert-error">Could not start an anonymous workspace: {sessionError}</div></div>
-  if (location.pathname==='/demo') return <PresentationDemo/>
+  if (location.pathname==='/demo') return <AppContext.Provider value={context}><PresentationDemo/></AppContext.Provider>
   if (location.pathname==='/structures') return <main className="standalone"><Link to="/">← Back to home</Link><Structures/></main>
   if (location.pathname==='/') return <PublicHome onLaunch={()=>navigate('/workspace')} theme={theme} onToggleTheme={toggleTheme}/>
   return <AppContext.Provider value={context}><Routes><Route element={<Shell/>}>
