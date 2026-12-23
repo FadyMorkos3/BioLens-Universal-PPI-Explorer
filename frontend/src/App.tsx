@@ -1,7 +1,7 @@
 import { Structures } from './Structures'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, LockKeyhole, Mail, Menu, Moon, Network, Settings2, ShieldCheck, Sparkles, Sun, UserRound, X } from 'lucide-react'
+import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, Menu, Moon, Network, Settings2, ShieldCheck, Sparkles, Sun, X } from 'lucide-react'
 import { api } from './api'
 import type { Analysis } from './types'
 import { Dashboard, NewAnalysis, Overview, NetworkPage, GeneExplorer, Ranking, Communities, Enrichment, DiseaseEvidence, Compare, GeneSetIntersection, ResearchDataPage, HistoryPage, Reports, SettingsPage } from './pages'
@@ -121,7 +121,7 @@ export default function App() {
   const setActiveId = useCallback((id: string | null) => { setActiveIdState(id); id ? localStorage.setItem('ppi-active-analysis',id) : localStorage.removeItem('ppi-active-analysis') },[])
   const toggleTheme = useCallback(()=>setTheme(current=>current==='dark'?'light':'dark'),[])
   const context = useMemo(() => ({activeId,setActiveId,theme,toggleTheme}),[activeId,setActiveId,theme,toggleTheme])
-  if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your anonymous workspace…</div>
+  if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your workspace...</div>
   if (sessionError) return <div className="auth-loading"><div className="alert alert-error">Could not start an anonymous workspace: {sessionError}</div></div>
   if (location.pathname==='/structures') return <main className="standalone"><Link to="/">← Back to home</Link><Structures/></main>
   if (location.pathname==='/') return <PublicHome onLaunch={()=>navigate('/workspace')} theme={theme} onToggleTheme={toggleTheme}/>
@@ -157,15 +157,3 @@ function PublicHome({onLaunch,theme,onToggleTheme}:{onLaunch:()=>void;theme:Them
     <footer className="landing-footer"><a className="landing-brand landing-brand-footer" href="/"><span className="landing-mark"><Dna size={21}/></span><span className="landing-wordmark"><strong>Bio<span>Lens</span></strong><small>COMPUTATIONAL DISCOVERY STUDIO</small></span></a><span>Research and education</span></footer>
   </main>
 }
-
-export function AuthPage({onAuthenticated}:{onAuthenticated:(user:User)=>void}) {
-  const [registering,setRegistering]=useState(false)
-  const [name,setName]=useState('')
-  const [email,setEmail]=useState('')
-  const [password,setPassword]=useState('')
-  const [error,setError]=useState('')
-  const [busy,setBusy]=useState(false)
-  async function submit(event:React.FormEvent){event.preventDefault();setBusy(true);setError('');try{const user=await api<User>(registering?'/api/auth/register':'/api/auth/login',{method:'POST',body:JSON.stringify({email,password,...(registering?{display_name:name}:{})})});onAuthenticated(user)}catch(e){setError(e instanceof Error?e.message:'Could not authenticate.')}finally{setBusy(false)}}
-  return <main className="auth-page"><div className="auth-art"><div className="auth-orbit orbit-a"/><div className="auth-orbit orbit-b"/><div className="auth-mark"><Dna size={28}/></div><div className="auth-copy"><span>BIOLENS RESEARCH WORKBENCH</span><h1>Explore the biology<br/>behind your data.</h1><p>A research workspace for protein interaction networks, disease evidence, and functional enrichment.</p><div className="auth-source-row"><i/> STRING <i/> DGIdb <i/> Enrichr</div></div></div><div className="auth-panel"><div className="auth-panel-inner"><div className="auth-brand"><div className="brand-mark"><Dna size={20}/></div><strong>Bio<span>Lens</span></strong></div><div className="auth-eyebrow">RESEARCH WORKSPACE</div><h2>{registering?'Create your account':'Welcome back'}</h2><p>{registering?'Create an account to save and revisit your analyses.':'Sign in to continue to your saved analysis workspace.'}</p><form className="auth-form" onSubmit={submit}>{registering&&<label><span>Your name</span><div className="auth-input"><UserRound size={16}/><input autoComplete="name" required minLength={2} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder="Researcher name"/></div></label>}<label><span>Email address</span><div className="auth-input"><Mail size={16}/><input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@institution.org"/></div></label><label><span>Password</span><div className="auth-input"><LockKeyhole size={16}/><input type="password" autoComplete={registering?'new-password':'current-password'} required minLength={registering?8:1} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)} placeholder={registering?'At least 8 characters':'Your password'}/></div></label>{error&&<div role="alert" className="alert alert-error">{error}</div>}<button className="button button-primary auth-submit" disabled={busy}>{busy?<><span className="spinner spinner-light"/> Working…</>:<>{registering?'Create workspace':'Sign in'} <ArrowRight size={16}/></>}</button></form><div className="auth-switch">{registering?'Already have an account?':'New to BioLens?'} <button onClick={()=>{setRegistering(v=>!v);setError('')}}>{registering?'Sign in':'Create account'}</button></div><div className="auth-security"><LockKeyhole size={14}/><span>Analyses are saved to this app’s backend and restricted to your signed-in account.</span></div></div></div></main>
-}
-

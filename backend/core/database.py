@@ -192,7 +192,7 @@ def delete_session(token_hash: str) -> None:
 def update_analysis(analysis_id: str, user_id: str, condition: str) -> bool:
     with connect() as db:
         result = _execute(db, "UPDATE analyses SET condition=?, title=? WHERE id=? AND user_id=?",
-            (condition, f"{condition or 'PPI analysis'} · updated", analysis_id, user_id))
+            (condition, f"{condition or 'PPI analysis'} - updated", analysis_id, user_id))
     return result.rowcount > 0
 
 

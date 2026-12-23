@@ -326,3 +326,11 @@ html[data-theme="dark"] .gene-set-metrics .stat-card strong{color:#f0f7f7}
 /* ---------- Research data ---------- */
 html[data-theme="dark"] .research-result-card p{color:#bfd0d4}
 html[data-theme="dark"] .research-disclaimer{border:1px solid #344954}
+
+
+/* ---------- History actions / compare polish ---------- */
+html[data-theme="dark"] .table-action.table-action-danger{color:#f2b8b3;border-color:#6e4346}
+html[data-theme="dark"] .table-action.table-action-danger:hover{background:#3a2326}
+.app-shell .history-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.app-shell .table-action-danger{color:#a94442;border-color:#e6caca}
+.app-shell .table-action-danger:hover{background:#fff5f5;border-color:#dca7a7}
