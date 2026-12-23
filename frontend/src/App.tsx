@@ -6,7 +6,6 @@ import { api } from './api'
 import type { Analysis } from './types'
 import { Dashboard, NewAnalysis, Overview, NetworkPage, GeneExplorer, Ranking, Communities, Enrichment, DiseaseEvidence, Compare, GeneSetIntersection, ResearchDataPage, HistoryPage, Reports, SettingsPage } from './pages'
 import { PresentationDemo, DemoLandingCard } from './demo/PresentationDemo'
-const _demoRefs = [PresentationDemo, DemoLandingCard]; void _demoRefs;
 import { DEMO_ANALYSIS } from './demo/demoData'
 
 type Theme = 'light' | 'dark'
@@ -128,6 +127,7 @@ export default function App() {
   const context = useMemo(() => ({activeId,setActiveId,theme,toggleTheme}),[activeId,setActiveId,theme,toggleTheme])
   if (!sessionReady) return <div className="auth-loading"><span className="spinner"/> Starting your workspace...</div>
   if (sessionError) return <div className="auth-loading"><div className="alert alert-error">Could not start an anonymous workspace: {sessionError}</div></div>
+  if (location.pathname==='/demo') return <PresentationDemo/>
   if (location.pathname==='/structures') return <main className="standalone"><Link to="/">← Back to home</Link><Structures/></main>
   if (location.pathname==='/') return <PublicHome onLaunch={()=>navigate('/workspace')} theme={theme} onToggleTheme={toggleTheme}/>
   return <AppContext.Provider value={context}><Routes><Route element={<Shell/>}>
@@ -156,6 +156,7 @@ function PublicHome({onLaunch,theme,onToggleTheme}:{onLaunch:()=>void;theme:Them
       const y=32+i*7,x=Math.sin(i*Math.PI/16)*65,z=Math.cos(i*Math.PI/16)
       return <g key={i}><line x1={200-x} x2={200+x} y1={y} y2={y} stroke="#77d4ff" opacity=".35"/><circle cx={200-x} cy={y} r={4+2*z} fill="#50efcf"/><circle cx={200+x} cy={y} r={4-2*z} fill="#999aff"/></g>
     })}</g></svg></section>
+    <div className="landing-section"><DemoLandingCard/></div>
     <section className="landing-section" id="pipeline"><div className="landing-section-head"><span>UNIFIED DISCOVERY PIPELINE</span><h2>Six connected research stages</h2><p>Follow a clear path from gene lists to an evidence-linked scientific report.</p></div><div className="landing-stage-grid">{stages.map(([number,title,description])=><button key={number} className="landing-stage" onClick={onLaunch}><span className="stage-number">STAGE {number}</span><h3>{title}</h3><p>{description}</p><span className="stage-open">Open workbench <ArrowRight size={14}/></span></button>)}</div></section>
     <section className="landing-section landing-domain-section" id="domains"><div className="landing-section-head"><span>STRUCTURE WORKSPACE</span><h2>From identifier to molecule</h2><p>Fetch a receptor and ligand, then inspect both structures in the same 3D workspace.</p></div><div className="landing-benchmark"><div><b>RCSB</b><span>PDB receptor data</span></div><div><b>PubChem</b><span>3D ligand data</span></div><div><b>3Dmol.js</b><span>Interactive visualization</span></div><div><b>Local upload</b><span>PDB, PDBQT, SDF, MOL</span></div><Link className="landing-cta" to="/structures">Open structure viewer <ArrowRight size={15}/></Link></div></section>
     <section className="landing-section landing-security" id="security"><div><span>PRIVACY & DATA HANDLING</span><h2>Where your data goes</h2></div><div>{[['Workspace storage','The app sends analysis inputs to its server and may store them in the workspace database.'],['External databases','Queries can include gene identifiers and disease names when you use connected research services.'],['Before uploading','Remove personal identifiers from cohort tables and check your data sharing permissions.']].map(([title,body])=><article key={title}><ShieldCheck size={20}/><strong>{title}</strong><p>{body}</p></article>)}</div></section>
