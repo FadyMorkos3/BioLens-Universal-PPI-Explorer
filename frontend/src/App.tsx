@@ -6,7 +6,6 @@ import { api } from './api'
 import type { Analysis } from './types'
 import { Dashboard, NewAnalysis, Overview, NetworkPage, GeneExplorer, Ranking, Communities, Enrichment, DiseaseEvidence, Compare, GeneSetIntersection, ResearchDataPage, HistoryPage, Reports, SettingsPage } from './pages'
 
-type User = { id: string; email: string; display_name: string }
 type Theme = 'light' | 'dark'
 type AppContextValue = { activeId: string | null; setActiveId: (id: string | null) => void; theme: Theme; toggleTheme: () => void }
 const AppContext = createContext<AppContextValue>({ activeId: null, setActiveId: () => {}, theme: 'light', toggleTheme: () => {} })
