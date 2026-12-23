@@ -1,10 +1,13 @@
 import { Structures } from './Structures'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, Menu, Moon, Network, Settings2, ShieldCheck, Sparkles, Sun, X } from 'lucide-react'
+import { Activity, ArrowRight, ChevronLeft, CircleHelp, Dna, FileDown, FlaskConical, GitCompareArrows, History, LayoutDashboard, Menu, Moon, Network, PlayCircle, Settings2, ShieldCheck, Sparkles, Sun, X } from 'lucide-react'
 import { api } from './api'
 import type { Analysis } from './types'
 import { Dashboard, NewAnalysis, Overview, NetworkPage, GeneExplorer, Ranking, Communities, Enrichment, DiseaseEvidence, Compare, GeneSetIntersection, ResearchDataPage, HistoryPage, Reports, SettingsPage } from './pages'
+import { PresentationDemo, DemoLandingCard } from './demo/PresentationDemo'
+const _demoRefs = [PresentationDemo, DemoLandingCard]; void _demoRefs;
+import { DEMO_ANALYSIS } from './demo/demoData'
 
 type Theme = 'light' | 'dark'
 type AppContextValue = { activeId: string | null; setActiveId: (id: string | null) => void; theme: Theme; toggleTheme: () => void }
@@ -55,7 +58,7 @@ function Shell() {
     </aside>
     {open && <button className="scrim" onClick={close} aria-label="Close navigation"/>}
     <div className="main-column">
-      <header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20}/></button><Link className="landing-return" to="/" aria-label="Return to landing page"><ChevronLeft size={14}/><span>Landing</span></Link><div className="breadcrumbs"><span>Workspace</span><ChevronLeft size={13} className="crumb-arrow"/><b>{titleFor(location.pathname)}</b></div><div className="topbar-right"><span className="live-indicator"><i/> Live databases</span><button className="help-button"><CircleHelp size={16}/><span>Help</span></button><ThemeToggle theme={theme} onToggle={toggleTheme}/></div></header>
+      <header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20}/></button><Link className="landing-return" to="/" aria-label="Return to landing page"><ChevronLeft size={14}/><span>Landing</span></Link><div className="breadcrumbs"><span>Workspace</span><ChevronLeft size={13} className="crumb-arrow"/><b>{titleFor(location.pathname)}</b></div><div className="topbar-right"><Link to="/demo" className="button button-secondary demo-topbar-btn"><PlayCircle size={15}/> Presentation Demo</Link><span className="live-indicator"><i/> Live databases</span><button className="help-button"><CircleHelp size={16}/><span>Help</span></button><ThemeToggle theme={theme} onToggle={toggleTheme}/></div></header>
       <main className="page-content"><Outlet/></main>
       <footer className="app-footer"><span>BioLens <b>·</b> Research & education use only</span><span>STRING data may include functional associations; scores do not establish causation.</span></footer>
     </div>
@@ -80,6 +83,9 @@ export function useCurrentAnalysis(): { analysis: Analysis | null; loading: bool
   useEffect(() => {
     if (!targetId) { setAnalysis(null); return }
     setLoading(true); setError(null)
+    const demoRaw = localStorage.getItem('biolens-demo-analysis')
+    const demo = demoRaw ? (()=>{try{return JSON.parse(demoRaw) as Analysis}catch{return null}})() : null
+    if (targetId === DEMO_ANALYSIS.id || (demo && demo.id === targetId)) { setAnalysis(demo || DEMO_ANALYSIS); setActiveId((demo||DEMO_ANALYSIS).id); setLoading(false); return }
     api<Analysis>(`/api/analysis/${targetId}`).then(data => { setAnalysis(data); setActiveId(data.id) }).catch(e => setError(e.message)).finally(() => setLoading(false))
   }, [targetId, setActiveId])
   return { analysis, loading, error }
@@ -143,8 +149,8 @@ function PublicHome({onLaunch,theme,onToggleTheme}:{onLaunch:()=>void;theme:Them
   const section=useLocation().hash
   useEffect(()=>{if(section) document.getElementById(section.slice(1))?.scrollIntoView()},[section])
   return <main className="biolens-landing">
-    <header className="landing-nav"><a className="landing-brand" href="/"><span className="landing-mark"><Dna size={21}/></span><span className="landing-wordmark"><strong>Bio<span>Lens</span></strong><small>COMPUTATIONAL DISCOVERY STUDIO</small></span></a><nav><a href="#pipeline">Pipeline</a><a href="#domains">Therapeutic domains</a><a href="#security">Security</a><Link to="/structures">3D viewer</Link></nav><div className="landing-nav-actions"><ThemeToggle theme={theme} onToggle={onToggleTheme}/><button className="landing-cta" onClick={onLaunch}>Launch workbench <ArrowRight size={15}/></button></div></header>
-    <section className="landing-hero"><div className="landing-orbit landing-orbit-one"/><div className="landing-orbit landing-orbit-two"/><div className="landing-eyebrow"><span/> BioLens Studio <i>·</i> Research workbench <i>·</i> Evidence-aware</div><h1>Map protein networks.<br/><em>Explore drug candidates.</em></h1><p>Compare gene lists, rank hubs in STRING networks and review drug evidence alongside your expression and docking results.</p>    <div className="landing-actions"><button className="landing-cta landing-cta-large" onClick={onLaunch}>Launch research workbench <ArrowRight size={17}/></button><Link className="landing-secondary" to="/structures">Open structure viewer <ArrowRight size={15}/></Link></div><svg className="helix" viewBox="0 0 400 400" aria-hidden="true">
+    <header className="landing-nav"><a className="landing-brand" href="/"><span className="landing-mark"><Dna size={21}/></span><span className="landing-wordmark"><strong>Bio<span>Lens</span></strong><small>COMPUTATIONAL DISCOVERY STUDIO</small></span></a><nav><a href="#pipeline">Pipeline</a><a href="#domains">Therapeutic domains</a><a href="#security">Security</a><Link to="/structures">3D viewer</Link><Link to="/demo" className="demo-nav-link">Presentation demo</Link></nav><div className="landing-nav-actions"><ThemeToggle theme={theme} onToggle={onToggleTheme}/><button className="landing-cta" onClick={onLaunch}>Launch workbench <ArrowRight size={15}/></button></div></header>
+    <section className="landing-hero"><div className="landing-orbit landing-orbit-one"/><div className="landing-orbit landing-orbit-two"/><div className="landing-eyebrow"><span/> BioLens Studio <i>·</i> Research workbench <i>·</i> Evidence-aware</div><h1>Map protein networks.<br/><em>Explore drug candidates.</em></h1><p>Compare gene lists, rank hubs in STRING networks and review drug evidence alongside your expression and docking results.</p>    <div className="landing-actions"><button className="landing-cta landing-cta-large" onClick={onLaunch}>Launch research workbench <ArrowRight size={17}/></button><Link className="landing-secondary" to="/demo"><PlayCircle size={15}/> Presentation demo</Link><Link className="landing-secondary" to="/structures">Open structure viewer <ArrowRight size={15}/></Link></div><svg className="helix" viewBox="0 0 400 400" aria-hidden="true">
     {[110,154,188].map(r=><circle key={r} cx="200" cy="200" r={r} fill="none" stroke="#75dae340" strokeDasharray={r===154?'2 7':'none'}/>)}
     <g transform="rotate(32 200 200)">{Array.from({length:49},(_,i)=>{
       const y=32+i*7,x=Math.sin(i*Math.PI/16)*65,z=Math.cos(i*Math.PI/16)
